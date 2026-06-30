@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>飞花令·诗锋 - 水墨丹青</title>
+    <style>
+        /* ============================================================
+                   水墨国风 · 飞花令诗锋
+                   设计理念：宣纸底色、墨韵笔触、留白意境、书法字体
+                   ============================================================ */
+
+        /* ----- 全局重置 & 水墨基调 ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: #d9cdb0;
+            /* 仿古宣纸底 */;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(180, 150, 110, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 30%, rgba(160, 130, 90, 0.10) 0%, transparent 50%),
+                repeating-linear-gradient(0deg, transparent, transparent 30px, rgba(160, 140, 110, 0.03) 30px, rgba(160, 140, 110, 0.03) 31px),
+                repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(160, 140, 110, 0.03) 30px, rgba(160, 140, 110, 0.03) 31px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'STKaiti', '华文楷体', 'KaiTi', '方正楷体', '楷体', 'Microsoft YaHei', serif;
+            padding: 12px;
+            overflow-x: hidden;
+        }
+
+        /* ----- 主容器：水墨卷轴 ----- */
+        .page-container {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            background: #f5ede1;
+            /* 宣纸米白 */;
+            background-image:
+                radial-gradient(circle at 15% 80%, rgba(200, 175, 140, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 90% 10%, rgba(180, 155, 120, 0.06) 0%, transparent 40%),
+                repeating-linear-gradient(45deg, transparent, transparent 60px, rgba(180, 160, 130, 0.02) 60px, rgba(180, 160, 130, 0.02) 61px);
+            border-radius: 32px 20px 40px 24px;
+            box-shadow:
+                0 20px 50px rgba(60, 40, 20, 0.35),
+                inset 0 1px 0 rgba(255, 245, 220, 0.6),
+                inset 0 -2px 8px rgba(120, 90, 60, 0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 1px solid rgba(180, 150, 110, 0.3);
+        }
+
+        /* 水墨晕染装饰边 */
+        .page-container::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(120, 90, 60, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        .page-container::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: -30px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(100, 75, 50, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        /* ============================================================
+                   首页 · 水墨雅集
+                   ============================================================ */
+        #homePage {
+            padding: 28px 20px 36px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 水墨印章装饰 */
+        .seal {
+            display: inline-block;
+            border: 2px solid #a04030;
+            color: #a04030;
+            font-size: 0.55rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transform: rotate(-6deg);
+            opacity: 0.7;
+            letter-spacing: 1px;
+            font-family: '华文楷体', 'KaiTi', serif;
+            margin-bottom: 6px;
+            background: rgba(160, 64, 48, 0.04);
+        }
+
+        .home-title {
+            font-size: clamp(2.2rem, 9vw, 3.2rem);
+            font-weight: 900;
+            color: #3a281a;
+            font-family: '华文楷体', 'KaiTi', serif;
+            letter-spacing: 12px;
+            text-shadow: 2px 2px 0 rgba(180, 150, 110, 0.2);
+            margin-bottom: 2px;
+            position: relative;
+        }
+
+        .home-title::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #8a7050, transparent);
+        }
+
+        .home-subtitle {
+            font-size: clamp(0.7rem, 2.2vw, 0.85rem);
+            color: #6a5540;
+            letter-spacing: 8px;
+            margin-top: 10px;
+            margin-bottom: 18px;
+            font-family: '华文楷体', 'KaiTi', serif;
+            opacity: 0.8;
+        }
+
+        /* 对决双人 - 水墨对弈 */
+        .duel-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin: 12px 0 18px;
+        }
+
+        .duel-fighter {
+            flex: 1;
+            background: rgba(235, 220, 200, 0.4);
+            border-radius: 40px 12px 40px 12px;
+            padding: 14px 6px 12px;
+            border: 1px solid rgba(180, 150, 120, 0.2);
+            box-shadow: inset 0 0 30px rgba(180, 150, 110, 0.05);
+            backdrop-filter: blur(2px);
+            transition: all 0.2s;
+        }
+
+        .duel-fighter:hover {
+            background: rgba(235, 220, 200, 0.6);
+        }
+
+        .fighter-avatar {
+            font-size: clamp(2.8rem, 11vw, 4.5rem);
+            line-height: 1.1;
+            filter: drop-shadow(0 2px 8px rgba(60, 40, 20, 0.08));
+        }
+
+        .fighter-name {
+            font-weight: bold;
+            font-size: clamp(0.75rem, 2.3vw, 0.95rem);
+            color: #3a281a;
+            margin-top: 2px;
+            letter-spacing: 2px;
+            font-family: '华文楷体', 'KaiTi', serif;
+        }
+
+        .fighter-badge {
+            font-size: clamp(0.5rem, 1.6vw, 0.65rem);
+            color: #6a5540;
+            background: rgba(180, 150, 120, 0.15);
+            border-radius: 20px;
+            padding: 1px 12px;
+            display: inline-block;
+            border: 1px solid rgba(180, 150, 120, 0.1);
+            letter-spacing: 1px;
+        }
+
+        .duel-vs {
+            font-size: clamp(1.2rem, 4.5vw, 2rem);
+            font-weight: 900;
+            color: #6a5540;
+            font-family: '华文楷体', 'KaiTi', serif;
+            opacity: 0.5;
+            flex-shrink: 0;
+            transform: rotate(8deg);
+        }
+
+        /* 首页文案 - 水墨题跋 */
+        .home-desc {
+            background: rgba(235, 220, 200, 0.25);
+            border-radius: 24px 8px 24px 8px;
+            padding: 14px 18px;
+            margin: 10px 0 18px;
+            font-size: clamp(0.78rem, 2.2vw, 0.9rem);
+            color: #3d2c1d;
+            line-height: 1.8;
+            border: 1px solid rgba(180, 150, 120, 0.12);
+            font-family: '华文楷体', 'KaiTi', serif;
+            letter-spacing: 0.5px;
+        }
+
+        .home-desc span {
+            color: #7a4030;
+            font-weight: bold;
+        }
+
+        /* 进入按钮 - 水墨笔触 */
+        .btn-enter {
+            background: transparent;
+            border: 2px solid #6a5540;
+            color: #3a281a;
+            font-weight: bold;
+            padding: 14px 32px;
+            border-radius: 60px 12px 60px 12px;
+            font-size: clamp(1rem, 3.8vw, 1.3rem);
+            font-family: '华文楷体', 'KaiTi', serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+            width: 80%;
+            max-width: 300px;
+            letter-spacing: 6px;
+            background: rgba(106, 85, 64, 0.04);
+            box-shadow: 0 4px 20px rgba(60, 40, 20, 0.04);
+        }
+
+        .btn-enter:hover {
+            background: rgba(106, 85, 64, 0.08);
+            border-color: #4a3520;
+            transform: scale(1.02);
+        }
+
+        .btn-enter:active {
+            transform: scale(0.97);
+            background: rgba(106, 85, 64, 0.12);
+        }
+
+        .home-footer {
+            font-size: clamp(0.5rem, 1.5vw, 0.6rem);
+            color: #8a7a6a;
+            margin-top: 18px;
+            letter-spacing: 2px;
+            opacity: 0.6;
+            font-family: '华文楷体', 'KaiTi', serif;
+        }
+
+        /* ============================================================
+                   游戏页 · 水墨词境
+                   ============================================================ */
+        #gamePage {
+            display: none;
+            padding: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 游戏头部 - 墨迹点缀 */
+        .game-header {
+            background: rgba(60, 40, 20, 0.06);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            border-bottom: 1px solid rgba(180, 150, 120, 0.15);
+            backdrop-filter: blur(2px);
+        }
+
+        .game-title {
+            font-size: clamp(1rem, 3.2vw, 1.2rem);
+            font-weight: bold;
+            color: #3a281a;
+            font-family: '华文楷体', 'KaiTi', serif;
+            letter-spacing: 4px;
+            white-space: nowrap;
+        }
+
+        .difficulty-panel select {
+            background: rgba(235, 220, 200, 0.5);
+            border: 1px solid rgba(180, 150, 120, 0.2);
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-family: '华文楷体', 'KaiTi', serif;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: clamp(0.6rem, 1.8vw, 0.75rem);
+            color: #3a281a;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .difficulty-panel select:focus {
+            border-color: #6a5540;
+            box-shadow: 0 0 0 2px rgba(106, 85, 64, 0.08);
+        }
+
+        .status-badge {
+            display: flex;
+            gap: 10px;
+            color: #5a4530;
+            font-size: clamp(0.55rem, 1.8vw, 0.75rem);
+            font-family: '华文楷体', 'KaiTi', serif;
+            letter-spacing: 1px;
+        }
+
+        .status-badge span {
+            background: rgba(235, 220, 200, 0.3);
+            padding: 2px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(180, 150, 120, 0.08);
+        }
+
+        /* 关键字区 - 如画中题字 */
+        .keyword-area {
+            background: rgba(235, 220, 200, 0.15);
+            margin: 14px 14px 8px 14px;
+            border-radius: 40px 8px 40px 8px;
+            text-align: center;
+            padding: 10px 8px;
+            border: 1px solid rgba(180, 150, 120, 0.1);
+            box-shadow: inset 0 0 40px rgba(180, 150, 110, 0.03);
+        }
+
+        .keyword-label {
+            font-size: clamp(0.55rem, 1.8vw, 0.7rem);
+            color: #6a5540;
+            letter-spacing: 4px;
+            font-family: '华文楷体', 'KaiTi', serif;
+            opacity: 0.7;
+        }
+
+        .keyword-char {
+            font-size: clamp(3rem, 13vw, 4.4rem);
+            font-weight: 900;
+            font-family: '华文楷体', 'KaiTi', serif;
+            color: #2a1a0a;
+            text-shadow: 3px 3px 0 rgba(180, 150, 110, 0.15);
+            line-height: 1.1;
+            transition: transform 0.2s;
+            letter-spacing: 8px;
+        }
+
+        /* 历史诗卷 - 仿古书卷 */
+        .history-area {
+            background: rgba(235, 220, 200, 0.12);
+            margin: 6px 14px;
+            border-radius: 24px 6px 24px 6px;
+            height: clamp(180px, 42vh, 300px);
+            overflow-y: auto;
+            padding: 14px 12px;
+            border: 1px solid rgba(180, 150, 120, 0.08);
+            box-shadow: inset 0 0 40px rgba(180, 150, 110, 0.02);
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(180, 150, 120, 0.2) transparent;
+        }
+
+        .history-area::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .history-area::-webkit-scrollbar-thumb {
+            background: rgba(180, 150, 120, 0.2);
+            border-radius: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            margin-bottom: 12px;
+            gap: 6px;
+            font-size: clamp(0.8rem, 2.3vw, 0.92rem);
+            border-left: 2px solid rgba(180, 150, 120, 0.15);
+            padding-left: 10px;
+            animation: inkAppear 0.3s ease;
+            font-family: '华文楷体', 'KaiTi', serif;
+            align-items: center;
+        }
+
+        @keyframes inkAppear {
+            from {
+                opacity: 0;
+                transform: translateX(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .player-badge {
+            font-weight: bold;
+            min-width: 44px;
+            color: #4a6a3a;
+            font-size: clamp(0.65rem, 1.9vw, 0.8rem);
+            font-family: '华文楷体', 'KaiTi', serif;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .ai-badge {
+            font-weight: bold;
+            min-width: 44px;
+            color: #7a4a3a;
+            font-size: clamp(0.65rem, 1.9vw, 0.8rem);
+            font-family: '华文楷体', 'KaiTi', serif;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .verse-text {
+            color: #2a1a0a;
+            word-break: break-word;
+            line-height: 1.5;
+            flex: 1;
+            opacity: 0.9;
+        }
+
+        .verse-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+            align-items: center;
+        }
+
+        .verse-actions button {
+            background: transparent;
+            border: 1px solid rgba(106, 85, 64, 0.15);
+            border-radius: 30px 4px 30px 4px;
+            padding: 2px 8px;
+            font-size: clamp(0.5rem, 1.4vw, 0.65rem);
+            font-family: '华文楷体', 'KaiTi', serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #5a4530;
+            touch-action: manipulation;
+            min-width: 28px;
+            line-height: 1.4;
+            background: rgba(235, 220, 200, 0.08);
+        }
+
+        .verse-actions button:hover {
+            background: rgba(106, 85, 64, 0.06);
+            border-color: #6a5540;
+        }
+
+        .verse-actions button:active {
+            transform: scale(0.92);
+        }
+
+        /* 全诗弹窗 - 水墨卷轴 */
+        .full-poem-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(40, 30, 20, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .full-poem-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .full-poem-modal {
+            background: #f5ede1;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(200, 175, 140, 0.05) 0%, transparent 50%);
+            border-radius: 32px 12px 40px 16px;
+            max-width: 480px;
+            width: 100%;
+            max-height: 80vh;
+            padding: 28px 24px 24px;
+            box-shadow: 0 30px 60px rgba(40, 30, 20, 0.4), inset 0 1px 0 rgba(255, 245, 220, 0.6);
+            border: 1px solid rgba(180, 150, 110, 0.2);
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .full-poem-modal::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .full-poem-modal::-webkit-scrollbar-thumb {
+            background: rgba(180, 150, 120, 0.2);
+            border-radius: 10px;
+        }
+
+        .full-poem-title {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            font-weight: bold;
+            color: #3a281a;
+            font-family: '华文楷体', 'KaiTi', serif;
+            letter-spacing: 4px;
+            text-align: center;
+            padding-bottom: 4px;
+            margin-bottom: 2px;
+        }
+
+        .full-poem-meta {
+            text-align: center;
+            font-size: clamp(0.7rem, 2vw, 0.85rem);
+            color: #6a5540;
+            font-family: '华文楷体', 'KaiTi', serif;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(180, 150, 120, 0.15);
+        }
+
+        .full-poem-content {
+            font-size: clamp(0.9rem, 2.6vw, 1.05rem);
+            line-height: 2;
+            color: #2a1a0a;
+            font-family: '华文楷体', 'KaiTi', serif;
+            letter-spacing: 1px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            text-align: center;
+            padding: 4px 0;
+        }
+
+        .full-poem-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .full-poem-actions button {
+            background: transparent;
+            border: 1px solid rgba(106, 85, 64, 0.2);
+            color: #3a281a;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 40px 4px 40px 4px;
+            font-size: clamp(0.7rem, 2vw, 0.82rem);
+            font-family: '华文楷体', 'KaiTi', serif;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            touch-action: manipulation;
+            background: rgba(235, 220, 200, 0.08);
+            letter-spacing: 2px;
+        }
+
+        .full-poem-actions button:hover {
+            background: rgba(106, 85, 64, 0.06);
+            border-color: #6a5540;
+        }
+
+        .full-poem-actions button:active {
+            transform: scale(0.96);
+        }
+
+        .full-poem-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: transparent;
+            border: none;
+            font-size: 1.6rem;
+            color: #6a5540;
+            cursor: pointer;
+            font-family: '华文楷体', 'KaiTi', serif;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+            padding: 4px 8px;
+        }
+
+        .full-poem-close:hover {
+            opacity: 1;
+        }
+
+        /* 操作区 - 墨砚风格 */
+        .action-area {
+            background: rgba(235, 220, 200, 0.15);
+            margin: 10px 14px 12px 14px;
+            border-radius: 40px 8px 40px 8px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid rgba(180, 150, 120, 0.06);
+        }
+
+        /* 输入框单独一行 */
+        .action-row-input {
+            width: 100%;
+        }
+
+        .verse-input {
+            width: 100%;
+            background: rgba(245, 237, 225, 0.5);
+            border: 1px solid rgba(180, 150, 120, 0.15);
+            border-radius: 40px 4px 40px 4px;
+            padding: 12px 18px;
+            font-size: clamp(0.8rem, 2.3vw, 0.95rem);
+            font-family: '华文楷体', 'KaiTi', serif;
+            outline: none;
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+            color: #2a1a0a;
+        }
+
+        .verse-input:focus {
+            border-color: #6a5540;
+            background: rgba(245, 237, 225, 0.7);
+            box-shadow: 0 0 0 3px rgba(106, 85, 64, 0.04);
+        }
+
+        .verse-input::placeholder {
+            color: #9a8a7a;
+            opacity: 0.6;
+        }
+
+        /* 按钮行 - 等宽网格 */
+        .action-row-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .action-row-buttons button {
+            flex: 1;
+            min-width: 60px;
+            max-width: 120px;
+        }
+
+        /* 水墨风格按钮 */
+        button {
+            background: transparent;
+            border: 1px solid rgba(106, 85, 64, 0.2);
+            color: #3a281a;
+            font-weight: bold;
+            padding: 8px 14px;
+            border-radius: 40px 4px 40px 4px;
+            font-size: clamp(0.65rem, 2vw, 0.8rem);
+            font-family: '华文楷体', 'KaiTi', serif;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            touch-action: manipulation;
+            letter-spacing: 1px;
+            background: rgba(235, 220, 200, 0.08);
+        }
+
+        button:hover {
+            background: rgba(106, 85, 64, 0.06);
+            border-color: #6a5540;
+        }
+
+        button:active {
+            transform: scale(0.96);
+            background: rgba(106, 85, 64, 0.1);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            border-color: rgba(106, 85, 64, 0.15);
+        }
+
+        .voice-active {
+            border-color: #4a6a3a;
+            background: rgba(74, 106, 58, 0.06);
+            animation: pulseInk 1s ease-in-out infinite;
+        }
+
+        @keyframes pulseInk {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(74, 106, 58, 0.04);
+            }
+            50% {
+                box-shadow: 0 0 0 6px rgba(74, 106, 58, 0.02);
+            }
+        }
+
+        /* 底部信息区 */
+        .inspire-area {
+            background: rgba(235, 220, 200, 0.08);
+            margin: 4px 14px 10px 14px;
+            border-radius: 30px 4px 30px 4px;
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: clamp(0.55rem, 1.6vw, 0.7rem);
+            flex-wrap: wrap;
+            gap: 4px;
+            border: 1px solid rgba(180, 150, 120, 0.04);
+            color: #5a4530;
+            font-family: '华文楷体', 'KaiTi', serif;
+        }
+
+        /* ---- 胜负统计区 ---- */
+        .stats-area {
+            background: rgba(235, 220, 200, 0.08);
+            margin: 4px 14px 8px 14px;
+            border-radius: 30px 4px 30px 4px;
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: clamp(0.55rem, 1.6vw, 0.7rem);
+            flex-wrap: wrap;
+            gap: 4px;
+            border: 1px solid rgba(180, 150, 120, 0.04);
+            color: #5a4530;
+            font-family: '华文楷体', 'KaiTi', serif;
+        }
+
+        .stats-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stats-item .num {
+            font-weight: bold;
+            font-size: clamp(0.7rem, 2vw, 0.9rem);
+            color: #3a281a;
+        }
+
+        .stats-item .label {
+            opacity: 0.7;
+        }
+
+        .stats-item .win {
+            color: #4a7a4a;
+        }
+        .stats-item .lose {
+            color: #8a4a3a;
+        }
+        .stats-item .draw {
+            color: #8a7a4a;
+        }
+        .stats-item .total {
+            color: #5a4a3a;
+        }
+
+        .message-tip {
+            background: rgba(60, 40, 20, 0.04);
+            color: #3a281a;
+            border-radius: 30px 4px 30px 4px;
+            padding: 6px 14px;
+            font-size: clamp(0.65rem, 2vw, 0.8rem);
+            text-align: center;
+            margin: 0 14px 10px 14px;
+            border: 1px solid rgba(180, 150, 120, 0.06);
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: '华文楷体', 'KaiTi', serif;
+            letter-spacing: 1px;
+            backdrop-filter: blur(2px);
+        }
+
+        .reset-group {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 4px 14px 14px 14px;
+            flex-wrap: wrap;
+        }
+
+        .reset-btn {
+            background: transparent;
+            flex: 1;
+            min-width: 60px;
+            padding: 8px 0;
+            font-size: clamp(0.6rem, 1.8vw, 0.78rem);
+            border-color: rgba(106, 85, 64, 0.12);
+        }
+
+        .back-home-btn {
+            background: transparent;
+            flex: 0.6;
+            min-width: 50px;
+            padding: 8px 0;
+            font-size: clamp(0.55rem, 1.6vw, 0.7rem);
+            border-color: rgba(106, 85, 64, 0.08);
+        }
+
+        footer {
+            text-align: center;
+            font-size: clamp(0.4rem, 1.3vw, 0.55rem);
+            color: #8a7a6a;
+            padding: 4px 12px 12px;
+            letter-spacing: 2px;
+            opacity: 0.5;
+            font-family: '华文楷体', 'KaiTi', serif;
+        }
+
+        .voice-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(180, 150, 120, 0.04);
+            padding: 2px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(180, 150, 120, 0.04);
+            font-size: clamp(0.5rem, 1.4vw, 0.65rem);
+            color: #5a4530;
+        }
+
+        /* ============================================================
+                   响应式适配
+                   ============================================================ */
+        @media (max-width: 480px) {
+            body {
+                padding: 6px;
+            }
+            .page-container {
+                border-radius: 24px 14px 32px 16px;
+            }
+            #homePage {
+                padding: 20px 14px 28px;
+            }
+            .duel-area {
+                gap: 4px;
+                margin: 8px 0 12px;
+            }
+            .duel-fighter {
+                padding: 10px 4px 8px;
+                border-radius: 30px 8px 30px 8px;
+            }
+            .action-area {
+                padding: 12px 10px;
+            }
+            .action-row-buttons button {
+                flex: 1;
+                min-width: 50px;
+                max-width: none;
+            }
+            .keyword-char {
+                font-size: clamp(2.4rem, 10vw, 3.2rem);
+            }
+            .history-area {
+                height: clamp(150px, 36vh, 220px);
+            }
+            .full-poem-modal {
+                padding: 20px 16px 18px;
+                margin: 10px;
+                max-height: 75vh;
+            }
+            .verse-actions button {
+                padding: 1px 6px;
+                font-size: 0.5rem;
+                min-width: 22px;
+            }
+            .stats-area {
+                padding: 4px 8px;
+                gap: 2px;
+            }
+            .stats-item {
+                font-size: 0.6rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .action-row-buttons {
+                gap: 6px;
+            }
+            .action-row-buttons button {
+                font-size: clamp(0.55rem, 2vw, 0.7rem);
+                padding: 6px 10px;
+                min-width: 44px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .game-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                padding: 6px 10px;
+            }
+            .game-title {
+                text-align: center;
+                white-space: normal;
+            }
+            .status-badge {
+                justify-content: center;
+            }
+            .difficulty-panel {
+                text-align: center;
+            }
+            .duel-fighter {
+                padding: 6px 2px 4px;
+            }
+            .fighter-avatar {
+                font-size: clamp(1.8rem, 9vw, 2.6rem);
+            }
+            .btn-enter {
+                width: 100%;
+                padding: 12px 16px;
+                font-size: 0.95rem;
+            }
+            .reset-group {
+                flex-wrap: wrap;
+            }
+            .reset-group button {
+                flex: 1;
+                min-width: 50px;
+            }
+            .full-poem-modal {
+                padding: 16px 12px 14px;
+            }
+            .full-poem-content {
+                font-size: 0.8rem;
+                line-height: 1.8;
+            }
+            .stats-area {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .page-container {
+                max-width: 620px;
+            }
+            .history-area {
+                height: 340px;
+            }
+            .action-row-buttons button {
+                max-width: 130px;
+            }
+            .full-poem-modal {
+                max-width: 520px;
+            }
+        }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+            .history-area {
+                height: 130px;
+            }
+            .keyword-char {
+                font-size: 2.2rem;
+            }
+            .keyword-area {
+                padding: 4px 8px;
+                margin: 4px 14px;
+            }
+            .action-area {
+                padding: 8px 10px;
+                margin: 4px 14px;
+                gap: 6px;
+            }
+            .game-header {
+                padding: 4px 12px;
+            }
+            .verse-input {
+                padding: 8px 14px;
+                font-size: 0.8rem;
+            }
+            .action-row-buttons button {
+                padding: 5px 10px;
+                font-size: 0.65rem;
+            }
+            .full-poem-modal {
+                max-height: 70vh;
+                padding: 16px 14px;
+            }
+            .stats-area {
+                padding: 3px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================== 首页 · 水墨卷首 ======================== -->
+    <div id="homePage" class="page-container">
+        <div class="seal">⚘ 诗</div>
+        <div class="home-title">飞花令</div>
+        <div class="home-subtitle">· 诗 锋 雅 集 ·</div>
+
+        <div class="duel-area">
+            <div class="duel-fighter">
+                <div class="fighter-avatar">🧧</div>
+                <div class="fighter-name">唐装诗人</div>
+                <div class="fighter-badge">人间词客</div>
+            </div>
+            <div class="duel-vs">⚔</div>
+            <div class="duel-fighter">
+                <div class="fighter-avatar">🤖</div>
+                <div class="fighter-name">AI 诗锋</div>
+                <div class="fighter-badge">千卷诗魂</div>
+            </div>
+        </div>
+
+        <div class="home-desc">
+            <span>🌸 飞花令 · 诗锋</span> 邀您与 AI 诗锋对弈。<br>
+            依关键字吟诵经典诗句，轮流行令，<br>
+            才尽者败。可 <span>语音</span> 出句，亦可 <span>灵感</span> 助思。<br>
+            四重难度，从秀才至翰林，步步诗境。
+        </div>
+
+        <button class="btn-enter" id="enterGameBtn">🎋 入 诗 台</button>
+        <div class="home-footer">· 唐 风 雅 韵 · 智 斗 诗 锋 ·</div>
+    </div>
+
+    <!-- ======================== 游戏页 · 水墨词境 ======================== -->
+    <div id="gamePage" class="page-container">
+        <div class="game-header">
+            <div class="game-title">✍ 飞花令·诗锋</div>
+            <div class="difficulty-panel">
+                <select id="difficultySelect">
+                    <option value="xiucai">📜 秀才</option>
+                    <option value="juren" selected>🏮 举人</option>
+                    <option value="jinshi">🎋 进士</option>
+                    <option value="hanlin">🏆 翰林</option>
+                </select>
+            </div>
+            <div class="status-badge">
+                <span>🎴 灵感 <span id="inspireValue">3</span></span>
+                <span>🏅 轮次 <span id="roundCount">0</span></span>
+            </div>
+        </div>
+
+        <div class="keyword-area">
+            <div class="keyword-label">· 飞 花 关 键 ·</div>
+            <div class="keyword-char" id="keywordChar">花</div>
+        </div>
+
+        <div class="history-area" id="historyArea">
+            <div class="history-item"><span class="player-badge">诗客</span><span class="verse-text">飞花令起，以诗会友</span></div>
+            <div class="history-item"><span class="ai-badge">AI 诗锋</span><span class="verse-text">请阁下先出句</span></div>
+        </div>
+
+        <div class="action-area">
+            <!-- 输入框独立一行 -->
+            <div class="action-row-input">
+                <input type="text" id="verseInput" class="verse-input" placeholder="吟 句 · 或 点 🎙️ 语 音" autocomplete="off" enterkeyhint="done">
+            </div>
+            <!-- 功能按钮另起一行 -->
+            <div class="action-row-buttons">
+                <button id="voiceBtn" class="secondary-btn" style="border-color:rgba(74,106,58,0.3);">🎙️ 语音</button>
+                <button id="submitBtn">🌊 出句</button>
+                <button id="hintBtn" class="secondary-btn">💡 灵感</button>
+                <button id="rerollBtn" class="secondary-btn">🔄 换字</button>
+            </div>
+        </div>
+
+        <!-- 胜负统计区 -->
+        <div class="stats-area" id="statsArea">
+            <span class="stats-item"><span class="label">🏆 总场</span><span class="num total" id="statTotal">0</span></span>
+            <span class="stats-item"><span class="label">✅ 胜</span><span class="num win" id="statWin">0</span></span>
+            <span class="stats-item"><span class="label">❌ 负</span><span class="num lose" id="statLose">0</span></span>
+            <span class="stats-item"><span class="label">➖ 平</span><span class="num draw" id="statDraw">0</span></span>
+        </div>
+
+        <div class="inspire-area">
+            <span>✨ 灵感: <span id="inspireCurr">3</span>/3</span>
+            <span>🔄 换字令: <span id="rerollUsed">可用</span></span>
+            <span class="voice-badge">🎙️ 普通话</span>
+        </div>
+        <div id="messageArea" class="message-tip">⚡ 轮到你接令，吟一句含【花】的诗</div>
+        <div class="reset-group">
+            <button id="resetGameBtn" class="reset-btn">🖌 重开</button>
+            <button id="speakHintBtn" class="reset-btn" style="border-color:rgba(106,85,64,0.1);">🔊 念诗</button>
+            <button id="backHomeBtn" class="back-home-btn">🏠 首页</button>
+        </div>
+        <footer>· 语 音 入 诗 · 点 🎙️ 吟 句 · 翰 林 AI 智 谋 深 远 ·</footer>
+    </div>
+
+    <!-- ======================== 全诗查看弹窗 ======================== -->
+    <div class="full-poem-overlay" id="fullPoemOverlay">
+        <div class="full-poem-modal">
+            <button class="full-poem-close" id="fullPoemClose">✕</button>
+            <div class="full-poem-title" id="fullPoemTitle">《全诗》</div>
+            <div class="full-poem-meta" id="fullPoemMeta">朝代 · 诗人</div>
+            <div class="full-poem-content" id="fullPoemContent">全诗内容将显示在这里</div>
+            <div class="full-poem-actions">
+                <button id="fullPoemSpeakBtn">🔊 朗诵全诗</button>
+                <button id="fullPoemCloseBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== JavaScript ======================== -->
+    <script>
+        (function() {
+            // ---- 诗词完整信息库（含完整诗篇、朝代、诗人） ----
+            const POEM_FULL_LIB = {
+                "花开不并百花丛": {
+                    full: "花开不并百花丛，\n独立疏篱趣未穷。\n宁可枝头抱香死，\n何曾吹落北风中。",
+                    title: "寒菊 / 画菊",
+                    dynasty: "宋",
+                    poet: "郑思肖"
+                },
+                "花开花落自有时": {
+                    full: "花开花落自有时，\n总赖东君主。\n去也终须去，\n住也如何住！\n若得山花插满头，\n莫问奴归处。",
+                    title: "卜算子·不是爱风尘",
+                    dynasty: "宋",
+                    poet: "严蕊"
+                },
+                "花近高楼伤客心": {
+                    full: "花近高楼伤客心，\n万方多难此登临。\n锦江春色来天地，\n玉垒浮云变古今。\n北极朝廷终不改，\n西山寇盗莫相侵。\n可怜后主还祠庙，\n日暮聊为梁甫吟。",
+                    title: "登楼",
+                    dynasty: "唐",
+                    poet: "杜甫"
+                },
+                "花底相看无一语": {
+                    full: "花底相看无一语，\n绿窗春与天俱暮。\n待把相思灯下诉，\n一缕新欢，旧恨千千缕。\n最是人间留不住，\n朱颜辞镜花辞树。",
+                    title: "蝶恋花·阅尽天涯离别苦",
+                    dynasty: "近代",
+                    poet: "王国维"
+                },
+                "春花秋月何时了": {
+                    full: "春花秋月何时了？\n往事知多少。\n小楼昨夜又东风，\n故国不堪回首月明中。\n雕栏玉砌应犹在，\n只是朱颜改。\n问君能有几多愁？\n恰似一江春水向东流。",
+                    title: "虞美人",
+                    dynasty: "五代",
+                    poet: "李煜"
+                },
+                "桃花潭水深千尺": {
+                    full: "李白乘舟将欲行，\n忽闻岸上踏歌声。\n桃花潭水深千尺，\n不及汪伦送我情。",
+                    title: "赠汪伦",
+                    dynasty: "唐",
+                    poet: "李白"
+                },
+                "牧童遥指杏花村": {
+                    full: "清明时节雨纷纷，\n路上行人欲断魂。\n借问酒家何处有？\n牧童遥指杏花村。",
+                    title: "清明",
+                    dynasty: "唐",
+                    poet: "杜牧"
+                },
+                "不是花中偏爱菊": {
+                    full: "秋丛绕舍似陶家，\n遍绕篱边日渐斜。\n不是花中偏爱菊，\n此花开尽更无花。",
+                    title: "菊花",
+                    dynasty: "唐",
+                    poet: "元稹"
+                },
+                "映日荷花别样红": {
+                    full: "毕竟西湖六月中，\n风光不与四时同。\n接天莲叶无穷碧，\n映日荷花别样红。",
+                    title: "晓出净慈寺送林子方",
+                    dynasty: "宋",
+                    poet: "杨万里"
+                },
+                "采得百花成蜜后": {
+                    full: "不论平地与山尖，\n无限风光尽被占。\n采得百花成蜜后，\n为谁辛苦为谁甜。",
+                    title: "蜂",
+                    dynasty: "唐",
+                    poet: "罗隐"
+                },
+                "月是故乡明": {
+                    full: "戍鼓断人行，\n边秋一雁声。\n露从今夜白，\n月是故乡明。\n有弟皆分散，\n无家问死生。\n寄书长不达，\n况乃未休兵。",
+                    title: "月夜忆舍弟",
+                    dynasty: "唐",
+                    poet: "杜甫"
+                },
+                "明月几时有": {
+                    full: "明月几时有？\n把酒问青天。\n不知天上宫阙，\n今夕是何年。\n我欲乘风归去，\n又恐琼楼玉宇，\n高处不胜寒。\n起舞弄清影，\n何似在人间。\n转朱阁，低绮户，照无眠。\n不应有恨，何事长向别时圆？\n人有悲欢离合，\n月有阴晴圆缺，\n此事古难全。\n但愿人长久，\n千里共婵娟。",
+                    title: "水调歌头",
+                    dynasty: "宋",
+                    poet: "苏轼"
+                },
+                "月落乌啼霜满天": {
+                    full: "月落乌啼霜满天，\n江枫渔火对愁眠。\n姑苏城外寒山寺，\n夜半钟声到客船。",
+                    title: "枫桥夜泊",
+                    dynasty: "唐",
+                    poet: "张继"
+                },
+                "海上生明月": {
+                    full: "海上生明月，\n天涯共此时。\n情人怨遥夜，\n竟夕起相思。\n灭烛怜光满，\n披衣觉露滋。\n不堪盈手赠，\n还寝梦佳期。",
+                    title: "望月怀远",
+                    dynasty: "唐",
+                    poet: "张九龄"
+                },
+                "床前明月光": {
+                    full: "床前明月光，\n疑是地上霜。\n举头望明月，\n低头思故乡。",
+                    title: "静夜思",
+                    dynasty: "唐",
+                    poet: "李白"
+                },
+                "举杯邀明月": {
+                    full: "花间一壶酒，\n独酌无相亲。\n举杯邀明月，\n对影成三人。\n月既不解饮，\n影徒随我身。\n暂伴月将影，\n行乐须及春。\n我歌月徘徊，\n我舞影零乱。\n醒时相交欢，\n醉后各分散。\n永结无情游，\n相期邈云汉。",
+                    title: "月下独酌",
+                    dynasty: "唐",
+                    poet: "李白"
+                },
+                "二十四桥明月夜": {
+                    full: "青山隐隐水迢迢，\n秋尽江南草未凋。\n二十四桥明月夜，\n玉人何处教吹箫。",
+                    title: "寄扬州韩绰判官",
+                    dynasty: "唐",
+                    poet: "杜牧"
+                },
+                "月出惊山鸟": {
+                    full: "人闲桂花落，\n夜静春山空。\n月出惊山鸟，\n时鸣春涧中。",
+                    title: "鸟鸣涧",
+                    dynasty: "唐",
+                    poet: "王维"
+                },
+                "青山绿水古今同": {
+                    full: "青山绿水古今同，\n万事悠悠付太空。\n唯有清风明月在，\n一年一度过江东。",
+                    title: "杂诗",
+                    dynasty: "宋",
+                    poet: "无名氏"
+                },
+                "山重水复疑无路": {
+                    full: "莫笑农家腊酒浑，\n丰年留客足鸡豚。\n山重水复疑无路，\n柳暗花明又一村。\n箫鼓追随春社近，\n衣冠简朴古风存。\n从今若许闲乘月，\n拄杖无时夜叩门。",
+                    title: "游山西村",
+                    dynasty: "宋",
+                    poet: "陆游"
+                },
+                "远看山有色": {
+                    full: "远看山有色，\n近听水无声。\n春去花还在，\n人来鸟不惊。",
+                    title: "画",
+                    dynasty: "唐",
+                    poet: "王维"
+                },
+                "千山鸟飞绝": {
+                    full: "千山鸟飞绝，\n万径人踪灭。\n孤舟蓑笠翁，\n独钓寒江雪。",
+                    title: "江雪",
+                    dynasty: "唐",
+                    poet: "柳宗元"
+                },
+                "江山如画": {
+                    full: "大江东去，浪淘尽，千古风流人物。\n故垒西边，人道是，三国周郎赤壁。\n乱石穿空，惊涛拍岸，卷起千堆雪。\n江山如画，一时多少豪杰。\n遥想公瑾当年，小乔初嫁了，雄姿英发。\n羽扇纶巾，谈笑间，樯橹灰飞烟灭。\n故国神游，多情应笑我，早生华发。\n人生如梦，一尊还酹江月。",
+                    title: "念奴娇·赤壁怀古",
+                    dynasty: "宋",
+                    poet: "苏轼"
+                },
+                "一览众山小": {
+                    full: "岱宗夫如何？\n齐鲁青未了。\n造化钟神秀，\n阴阳割昏晓。\n荡胸生曾云，\n决眦入归鸟。\n会当凌绝顶，\n一览众山小。",
+                    title: "望岳",
+                    dynasty: "唐",
+                    poet: "杜甫"
+                },
+                "酒逢知己饮": {
+                    full: "酒逢知己饮，\n诗向会人吟。\n相识满天下，\n知心能几人。",
+                    title: "增广贤文",
+                    dynasty: "明",
+                    poet: "佚名"
+                },
+                "对酒当歌": {
+                    full: "对酒当歌，人生几何！\n譬如朝露，去日苦多。\n慨当以慷，忧思难忘。\n何以解忧？唯有杜康。\n青青子衿，悠悠我心。\n但为君故，沉吟至今。\n呦呦鹿鸣，食野之苹。\n我有嘉宾，鼓瑟吹笙。\n明明如月，何时可掇？\n忧从中来，不可断绝。\n越陌度阡，枉用相存。\n契阔谈䜩，心念旧恩。\n月明星稀，乌鹊南飞。\n绕树三匝，何枝可依？\n山不厌高，海不厌深。\n周公吐哺，天下归心。",
+                    title: "短歌行",
+                    dynasty: "东汉",
+                    poet: "曹操"
+                },
+                "葡萄美酒夜光杯": {
+                    full: "葡萄美酒夜光杯，\n欲饮琵琶马上催。\n醉卧沙场君莫笑，\n古来征战几人回。",
+                    title: "凉州词",
+                    dynasty: "唐",
+                    poet: "王翰"
+                },
+                "浊酒一杯家万里": {
+                    full: "塞下秋来风景异，\n衡阳雁去无留意。\n四面边声连角起，\n千嶂里，长烟落日孤城闭。\n浊酒一杯家万里，\n燕然未勒归无计。\n羌管悠悠霜满地，\n人不寐，将军白发征夫泪。",
+                    title: "渔家傲·秋思",
+                    dynasty: "宋",
+                    poet: "范仲淹"
+                },
+                "借问酒家何处有": {
+                    full: "清明时节雨纷纷，\n路上行人欲断魂。\n借问酒家何处有？\n牧童遥指杏花村。",
+                    title: "清明",
+                    dynasty: "唐",
+                    poet: "杜牧"
+                },
+                "金樽清酒斗十千": {
+                    full: "金樽清酒斗十千，\n玉盘珍羞直万钱。\n停杯投箸不能食，\n拔剑四顾心茫然。\n欲渡黄河冰塞川，\n将登太行雪满山。\n闲来垂钓碧溪上，\n忽复乘舟梦日边。\n行路难，行路难，\n多歧路，今安在？\n长风破浪会有时，\n直挂云帆济沧海。",
+                    title: "行路难",
+                    dynasty: "唐",
+                    poet: "李白"
+                },
+                "风雪夜归人": {
+                    full: "日暮苍山远，\n天寒白屋贫。\n柴门闻犬吠，\n风雪夜归人。",
+                    title: "逢雪宿芙蓉山主人",
+                    dynasty: "唐",
+                    poet: "刘长卿"
+                },
+                "千树万树梨花开": {
+                    full: "北风卷地白草折，\n胡天八月即飞雪。\n忽如一夜春风来，\n千树万树梨花开。\n散入珠帘湿罗幕，\n狐裘不暖锦衾薄。\n将军角弓不得控，\n都护铁衣冷难着。\n瀚海阑干百丈冰，\n愁云惨淡万里凝。\n中军置酒饮归客，\n胡琴琵琶与羌笛。\n纷纷暮雪下辕门，\n风掣红旗冻不翻。\n轮台东门送君去，\n去时雪满天山路。\n山回路转不见君，\n雪上空留马行处。",
+                    title: "白雪歌送武判官归京",
+                    dynasty: "唐",
+                    poet: "岑参"
+                },
+                "雨打梨花深闭门": {
+                    full: "雨打梨花深闭门，\n忘了青春，误了青春。\n赏心乐事共谁论？\n花下销魂，月下销魂。\n愁聚眉峰尽日颦，\n千点啼痕，万点啼痕。\n晓看天色暮看云，\n行也思君，坐也思君。",
+                    title: "一剪梅·雨打梨花深闭门",
+                    dynasty: "明",
+                    poet: "唐寅"
+                },
+                "天街小雨润如酥": {
+                    full: "天街小雨润如酥，\n草色遥看近却无。\n最是一年春好处，\n绝胜烟柳满皇都。",
+                    title: "早春呈水部张十八员外",
+                    dynasty: "唐",
+                    poet: "韩愈"
+                },
+                "春风又绿江南岸": {
+                    full: "京口瓜洲一水间，\n钟山只隔数重山。\n春风又绿江南岸，\n明月何时照我还。",
+                    title: "泊船瓜洲",
+                    dynasty: "宋",
+                    poet: "王安石"
+                },
+                "大风起兮云飞扬": {
+                    full: "大风起兮云飞扬，\n威加海内兮归故乡，\n安得猛士兮守四方！",
+                    title: "大风歌",
+                    dynasty: "汉",
+                    poet: "刘邦"
+                },
+                "人面桃花相映红": {
+                    full: "去年今日此门中，\n人面桃花相映红。\n人面不知何处去，\n桃花依旧笑春风。",
+                    title: "题都城南庄",
+                    dynasty: "唐",
+                    poet: "崔护"
+                },
+                "人生自古谁无死": {
+                    full: "辛苦遭逢起一经，\n干戈寥落四周星。\n山河破碎风飘絮，\n身世浮沉雨打萍。\n惶恐滩头说惶恐，\n零丁洋里叹零丁。\n人生自古谁无死，\n留取丹心照汗青。",
+                    title: "过零丁洋",
+                    dynasty: "宋",
+                    poet: "文天祥"
+                },
+                "人间四月芳菲尽": {
+                    full: "人间四月芳菲尽，\n山寺桃花始盛开。\n长恨春归无觅处，\n不知转入此中来。",
+                    title: "大林寺桃花",
+                    dynasty: "唐",
+                    poet: "白居易"
+                },
+                "江上往来人": {
+                    full: "江上往来人，\n但爱鲈鱼美。\n君看一叶舟，\n出没风波里。",
+                    title: "江上渔者",
+                    dynasty: "宋",
+                    poet: "范仲淹"
+                },
+                "烟花三月下扬州": {
+                    full: "故人西辞黄鹤楼，\n烟花三月下扬州。\n孤帆远影碧空尽，\n唯见长江天际流。",
+                    title: "黄鹤楼送孟浩然之广陵",
+                    dynasty: "唐",
+                    poet: "李白"
+                },
+                "黄四娘家花满蹊": {
+                    full: "黄四娘家花满蹊，\n千朵万朵压枝低。\n留连戏蝶时时舞，\n自在娇莺恰恰啼。",
+                    title: "江畔独步寻花",
+                    dynasty: "唐",
+                    poet: "杜甫"
+                },
+                "感时花溅泪": {
+                    full: "国破山河在，\n城春草木深。\n感时花溅泪，\n恨别鸟惊心。\n烽火连三月，\n家书抵万金。\n白头搔更短，\n浑欲不胜簪。",
+                    title: "春望",
+                    dynasty: "唐",
+                    poet: "杜甫"
+                },
+                "夜静春山空": {
+                    full: "人闲桂花落，\n夜静春山空。\n月出惊山鸟，\n时鸣春涧中。",
+                    title: "鸟鸣涧",
+                    dynasty: "唐",
+                    poet: "王维"
+                },
+                "空山新雨后": {
+                    full: "空山新雨后，\n天气晚来秋。\n明月松间照，\n清泉石上流。\n竹喧归浣女，\n莲动下渔舟。\n随意春芳歇，\n王孙自可留。",
+                    title: "山居秋暝",
+                    dynasty: "唐",
+                    poet: "王维"
+                },
+                "明月松间照": {
+                    full: "空山新雨后，\n天气晚来秋。\n明月松间照，\n清泉石上流。\n竹喧归浣女，\n莲动下渔舟。\n随意春芳歇，\n王孙自可留。",
+                    title: "山居秋暝",
+                    dynasty: "唐",
+                    poet: "王维"
+                },
+                "举头望明月": {
+                    full: "床前明月光，\n疑是地上霜。\n举头望明月，\n低头思故乡。",
+                    title: "静夜思",
+                    dynasty: "唐",
+                    poet: "李白"
+                },
+                "把酒问青天": {
+                    full: "明月几时有？\n把酒问青天。\n不知天上宫阙，\n今夕是何年。\n我欲乘风归去，\n又恐琼楼玉宇，\n高处不胜寒。\n起舞弄清影，\n何似在人间。",
+                    title: "水调歌头",
+                    dynasty: "宋",
+                    poet: "苏轼"
+                },
+                "劝君更尽一杯酒": {
+                    full: "渭城朝雨浥轻尘，\n客舍青青柳色新。\n劝君更尽一杯酒，\n西出阳关无故人。",
+                    title: "送元二使安西",
+                    dynasty: "唐",
+                    poet: "王维"
+                },
+                "独酌无相亲": {
+                    full: "花间一壶酒，\n独酌无相亲。\n举杯邀明月，\n对影成三人。",
+                    title: "月下独酌",
+                    dynasty: "唐",
+                    poet: "李白"
+                },
+                "孤舟蓑笠翁": {
+                    full: "千山鸟飞绝，\n万径人踪灭。\n孤舟蓑笠翁，\n独钓寒江雪。",
+                    title: "江雪",
+                    dynasty: "唐",
+                    poet: "柳宗元"
+                },
+                "好雨知时节": {
+                    full: "好雨知时节，\n当春乃发生。\n随风潜入夜，\n润物细无声。\n野径云俱黑，\n江船火独明。\n晓看红湿处，\n花重锦官城。",
+                    title: "春夜喜雨",
+                    dynasty: "唐",
+                    poet: "杜甫"
+                },
+                "昨夜雨疏风骤": {
+                    full: "昨夜雨疏风骤，\n浓睡不消残酒。\n试问卷帘人，\n却道海棠依旧。\n知否，知否？\n应是绿肥红瘦。",
+                    title: "如梦令",
+                    dynasty: "宋",
+                    poet: "李清照"
+                },
+                "长风破浪会有时": {
+                    full: "金樽清酒斗十千，\n玉盘珍羞直万钱。\n停杯投箸不能食，\n拔剑四顾心茫然。\n欲渡黄河冰塞川，\n将登太行雪满山。\n闲来垂钓碧溪上，\n忽复乘舟梦日边。\n行路难，行路难，\n多歧路，今安在？\n长风破浪会有时，\n直挂云帆济沧海。",
+                    title: "行路难",
+                    dynasty: "唐",
+                    poet: "李白"
+                },
+                "北风卷地白草折": {
+                    full: "北风卷地白草折，\n胡天八月即飞雪。\n忽如一夜春风来，\n千树万树梨花开。",
+                    title: "白雪歌送武判官归京",
+                    dynasty: "唐",
+                    poet: "岑参"
+                },
+                "人生得意须尽欢": {
+                    full: "君不见黄河之水天上来，\n奔流到海不复回。\n君不见高堂明镜悲白发，\n朝如青丝暮成雪。\n人生得意须尽欢，\n莫使金樽空对月。\n天生我材必有用，\n千金散尽还复来。\n烹羊宰牛且为乐，\n会须一饮三百杯。\n岑夫子，丹丘生，\n将进酒，杯莫停。\n与君歌一曲，\n请君为我倾耳听。\n钟鼓馔玉不足贵，\n但愿长醉不愿醒。\n古来圣贤皆寂寞，\n惟有饮者留其名。\n陈王昔时宴平乐，\n斗酒十千恣欢谑。\n主人何为言少钱，\n径须沽取对君酌。\n五花马，千金裘，\n呼儿将出换美酒，\n与尔同销万古愁。",
+                    title: "将进酒",
+                    dynasty: "唐",
+                    poet: "李白"
+                },
+                "人间有味是清欢": {
+                    full: "细雨斜风作晓寒，\n淡烟疏柳媚晴滩。\n入淮清洛渐漫漫。\n雪沫乳花浮午盏，\n蓼茸蒿笋试春盘。\n人间有味是清欢。",
+                    title: "浣溪沙·细雨斜风作晓寒",
+                    dynasty: "宋",
+                    poet: "苏轼"
+                }
+            };
+
+            // ---- 页面切换 ----
+            const homePage = document.getElementById('homePage');
+            const gamePage = document.getElementById('gamePage');
+            const enterBtn = document.getElementById('enterGameBtn');
+            const backHomeBtn = document.getElementById('backHomeBtn');
+
+            function showHome() {
+                homePage.style.display = 'block';
+                gamePage.style.display = 'none';
+            }
+
+            function showGame() {
+                homePage.style.display = 'none';
+                gamePage.style.display = 'block';
+                setTimeout(() => verseInput?.focus(), 400);
+            }
+
+            enterBtn.addEventListener('click', showGame);
+            backHomeBtn.addEventListener('click', function() {
+                if (recognition && isListening) {
+                    recognition.stop();
+                    isListening = false;
+                    voiceBtn.classList.remove('voice-active');
+                }
+                showHome();
+            });
+
+            // ---- 游戏核心逻辑 ----
+            const POEM_LIB = [
+                { verse: "花开不并百花丛", keyword: "花" }, { verse: "花开花落自有时", keyword: "花" },
+                { verse: "花近高楼伤客心", keyword: "花" }, { verse: "花底相看无一语", keyword: "花" },
+                { verse: "春花秋月何时了", keyword: "花" }, { verse: "桃花潭水深千尺", keyword: "花" },
+                { verse: "牧童遥指杏花村", keyword: "花" }, { verse: "不是花中偏爱菊", keyword: "花" },
+                { verse: "映日荷花别样红", keyword: "花" }, { verse: "采得百花成蜜后", keyword: "花" },
+                { verse: "月是故乡明", keyword: "月" }, { verse: "明月几时有", keyword: "月" },
+                { verse: "月落乌啼霜满天", keyword: "月" }, { verse: "海上生明月", keyword: "月" },
+                { verse: "床前明月光", keyword: "月" }, { verse: "举杯邀明月", keyword: "月" },
+                { verse: "二十四桥明月夜", keyword: "月" }, { verse: "月出惊山鸟", keyword: "月" },
+                { verse: "青山绿水古今同", keyword: "山" }, { verse: "山重水复疑无路", keyword: "山" },
+                { verse: "远看山有色", keyword: "山" }, { verse: "千山鸟飞绝", keyword: "山" },
+                { verse: "江山如画", keyword: "山" }, { verse: "一览众山小", keyword: "山" },
+                { verse: "酒逢知己饮", keyword: "酒" }, { verse: "对酒当歌", keyword: "酒" },
+                { verse: "葡萄美酒夜光杯", keyword: "酒" }, { verse: "浊酒一杯家万里", keyword: "酒" },
+                { verse: "借问酒家何处有", keyword: "酒" }, { verse: "金樽清酒斗十千", keyword: "酒" },
+                { verse: "风雪夜归人", keyword: "雪" }, { verse: "千树万树梨花开", keyword: "雪" },
+                { verse: "雨打梨花深闭门", keyword: "雨" }, { verse: "天街小雨润如酥", keyword: "雨" },
+                { verse: "春风又绿江南岸", keyword: "风" }, { verse: "大风起兮云飞扬", keyword: "风" },
+                { verse: "人面桃花相映红", keyword: "人" }, { verse: "人生自古谁无死", keyword: "人" },
+                { verse: "人间四月芳菲尽", keyword: "人" }, { verse: "江上往来人", keyword: "人" },
+                { verse: "烟花三月下扬州", keyword: "花" }, { verse: "黄四娘家花满蹊", keyword: "花" },
+                { verse: "感时花溅泪", keyword: "花" }, { verse: "夜静春山空", keyword: "山" },
+                { verse: "空山新雨后", keyword: "山" }, { verse: "明月松间照", keyword: "月" },
+                { verse: "举头望明月", keyword: "月" }, { verse: "把酒问青天", keyword: "酒" },
+                { verse: "劝君更尽一杯酒", keyword: "酒" }, { verse: "独酌无相亲", keyword: "酒" },
+                { verse: "孤舟蓑笠翁", keyword: "雪" }, { verse: "好雨知时节", keyword: "雨" },
+                { verse: "昨夜雨疏风骤", keyword: "雨" }, { verse: "长风破浪会有时", keyword: "风" },
+                { verse: "北风卷地白草折", keyword: "风" }, { verse: "人生得意须尽欢", keyword: "人" },
+                { verse: "人间有味是清欢", keyword: "人" }
+            ];
+            const FULL_LIB = [...POEM_LIB];
+
+            function buildIndex() {
+                const map = new Map();
+                for (const item of FULL_LIB) {
+                    const kw = item.keyword;
+                    if (!map.has(kw)) map.set(kw, []);
+                    if (!map.get(kw).some(ex => ex.verse === item.verse)) map.get(kw).push(item);
+                }
+                return map;
+            }
+            const keywordIndex = buildIndex();
+            const ALL_KEYWORDS = ["花", "月", "山", "酒", "雪", "雨", "风", "人"];
+
+            // ---- 胜负统计 ----
+            let stats = {
+                total: 0,
+                win: 0,
+                lose: 0,
+                draw: 0
+            };
+
+            // 从 localStorage 读取统计数据
+            function loadStats() {
+                try {
+                    const saved = localStorage.getItem('feihualing_stats');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        stats.total = parsed.total || 0;
+                        stats.win = parsed.win || 0;
+                        stats.lose = parsed.lose || 0;
+                        stats.draw = parsed.draw || 0;
+                    }
+                } catch (e) { /* ignore */ }
+                updateStatsUI();
+            }
+
+            function saveStats() {
+                try {
+                    localStorage.setItem('feihualing_stats', JSON.stringify(stats));
+                } catch (e) { /* ignore */ }
+            }
+
+            function updateStatsUI() {
+                document.getElementById('statTotal').textContent = stats.total;
+                document.getElementById('statWin').textContent = stats.win;
+                document.getElementById('statLose').textContent = stats.lose;
+                document.getElementById('statDraw').textContent = stats.draw;
+            }
+
+            function recordResult(result) {
+                // result: 'win', 'lose', 'draw'
+                stats.total++;
+                if (result === 'win') stats.win++;
+                else if (result === 'lose') stats.lose++;
+                else if (result === 'draw') stats.draw++;
+                saveStats();
+                updateStatsUI();
+            }
+
+            // 重置统计（隐藏功能：双击统计区重置）
+            document.getElementById('statsArea').addEventListener('dblclick', function() {
+                if (confirm('确认重置所有胜负统计？')) {
+                    stats.total = 0;
+                    stats.win = 0;
+                    stats.lose = 0;
+                    stats.draw = 0;
+                    saveStats();
+                    updateStatsUI();
+                    showMessage('📊 胜负统计已重置', false);
+                }
+            });
+
+            // 游戏状态
+            let currentKeyword = "花";
+            let usedVerses = new Set();
+            let round = 0;
+            let isPlayerTurn = true;
+            let gameActive = true;
+            let currentDifficulty = "juren";
+            let inspire = 3.0;
+            let rerollAvailable = true;
+            let lastPlayerVerse = "";
+            let gameResultRecorded = false; // 防止重复记录
+
+            // DOM 元素
+            const keywordCharSpan = document.getElementById("keywordChar");
+            const historyDiv = document.getElementById("historyArea");
+            const verseInput = document.getElementById("verseInput");
+            const submitBtn = document.getElementById("submitBtn");
+            const hintBtn = document.getElementById("hintBtn");
+            const rerollBtn = document.getElementById("rerollBtn");
+            const resetBtn = document.getElementById("resetGameBtn");
+            const voiceBtn = document.getElementById("voiceBtn");
+            const speakHintBtn = document.getElementById("speakHintBtn");
+            const messageSpan = document.getElementById("messageArea");
+            const inspireSpan = document.getElementById("inspireCurr");
+            const roundSpan = document.getElementById("roundCount");
+            const rerollUsedSpan = document.getElementById("rerollUsed");
+            const difficultySelect = document.getElementById("difficultySelect");
+
+            // 全诗弹窗元素
+            const fullPoemOverlay = document.getElementById('fullPoemOverlay');
+            const fullPoemTitle = document.getElementById('fullPoemTitle');
+            const fullPoemMeta = document.getElementById('fullPoemMeta');
+            const fullPoemContent = document.getElementById('fullPoemContent');
+            const fullPoemClose = document.getElementById('fullPoemClose');
+            const fullPoemCloseBtn = document.getElementById('fullPoemCloseBtn');
+            const fullPoemSpeakBtn = document.getElementById('fullPoemSpeakBtn');
+            let currentFullPoemData = null;
+
+            // 语音识别
+            let recognition = null;
+            let isListening = false;
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'zh-CN';
+                recognition.maxAlternatives = 1;
+            }
+
+            function speakText(text, rate = 0.85) {
+                if (!window.speechSynthesis) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-CN';
+                    utterance.rate = rate;
+                    utterance.pitch = 1.0;
+                    window.speechSynthesis.speak(utterance);
+                } catch (e) { console.warn(e); }
+            }
+
+            // ---- 全诗功能 ----
+            function showFullPoem(verse) {
+                const poemData = POEM_FULL_LIB[verse];
+                if (!poemData) {
+                    showMessage('未收录此诗全文', true);
+                    return;
+                }
+                currentFullPoemData = poemData;
+                fullPoemTitle.textContent = `《${poemData.title}》`;
+                fullPoemMeta.textContent = `${poemData.dynasty} · ${poemData.poet}`;
+                fullPoemContent.textContent = poemData.full;
+                fullPoemOverlay.classList.add('active');
+            }
+
+            function closeFullPoem() {
+                fullPoemOverlay.classList.remove('active');
+                window.speechSynthesis?.cancel();
+                currentFullPoemData = null;
+            }
+
+            function speakFullPoem() {
+                if (!currentFullPoemData) return;
+                const data = currentFullPoemData;
+                const fullText = `《${data.title}》 ${data.dynasty} · ${data.poet}\n${data.full}`;
+                speakText(fullText, 0.78);
+            }
+
+            fullPoemOverlay.addEventListener('click', function(e) {
+                if (e.target === this) closeFullPoem();
+            });
+            fullPoemClose.addEventListener('click', closeFullPoem);
+            fullPoemCloseBtn.addEventListener('click', closeFullPoem);
+            fullPoemSpeakBtn.addEventListener('click', speakFullPoem);
+
+            // ---- 历史记录添加（带全诗按钮） ----
+            function addHistory(speaker, verse, isAI = false) {
+                const historyItem = document.createElement("div");
+                historyItem.className = "history-item";
+                const badgeSpan = document.createElement("span");
+                badgeSpan.className = isAI ? "ai-badge" : "player-badge";
+                badgeSpan.innerText = isAI ? "AI 诗锋" : "诗客";
+                const verseSpan = document.createElement("span");
+                verseSpan.className = "verse-text";
+                verseSpan.innerText = verse;
+
+                const actionsSpan = document.createElement("span");
+                actionsSpan.className = "verse-actions";
+                const viewBtn = document.createElement("button");
+                viewBtn.textContent = "📖";
+                viewBtn.title = "查看全诗";
+                viewBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    showFullPoem(verse);
+                });
+                actionsSpan.appendChild(viewBtn);
+
+                historyItem.appendChild(badgeSpan);
+                historyItem.appendChild(verseSpan);
+                historyItem.appendChild(actionsSpan);
+                historyDiv.appendChild(historyItem);
+                historyDiv.scrollTop = historyDiv.scrollHeight;
+            }
+
+            function updateUI() {
+                keywordCharSpan.innerText = currentKeyword;
+                inspireSpan.innerText = Math.floor(inspire * 10) / 10;
+                roundSpan.innerText = round;
+                rerollUsedSpan.innerText = rerollAvailable ? "可用" : "已用";
+                if (!gameActive) {
+                    submitBtn.disabled = true;
+                    hintBtn.disabled = true;
+                    voiceBtn.disabled = true;
+                    verseInput.disabled = true;
+                } else {
+                    submitBtn.disabled = !isPlayerTurn;
+                    hintBtn.disabled = !isPlayerTurn || inspire < 1;
+                    voiceBtn.disabled = !isPlayerTurn;
+                    verseInput.disabled = !isPlayerTurn;
+                }
+            }
+
+            function showMessage(msg, isError = false, autoSpeak = false) {
+                messageSpan.innerHTML = isError ? `⚠️ ${msg}` : `✍ ${msg}`;
+                messageSpan.style.background = isError ? "rgba(120,60,40,0.06)" : "rgba(60,40,20,0.04)";
+                messageSpan.style.borderColor = isError ? "rgba(160,80,60,0.15)" : "rgba(180,150,120,0.06)";
+                if (autoSpeak && !isError && window.speechSynthesis) {
+                    speakText(msg, 0.9);
+                }
+                setTimeout(() => {
+                    if (messageSpan.innerHTML === `✍ ${msg}` || messageSpan.innerHTML === `⚠️ ${msg}`) {
+                        if (gameActive) {
+                            messageSpan.innerHTML = isPlayerTurn ? `⚡ 轮到你接令，吟一句含「${currentKeyword}」的诗` :
+                                "🤖 AI 拈须沉吟...";
+                        } else {
+                            messageSpan.innerHTML = "🏁 诗台已定，点击重开再续风雅";
+                        }
+                    }
+                }, 2800);
+            }
+
+            function validateVerse(verse, keyword) {
+                if (!verse || verse.trim().length < 4) return false;
+                const clean = verse.trim();
+                if (!clean.includes(keyword)) return false;
+                if (usedVerses.has(clean)) return false;
+                const exists = FULL_LIB.some(item => item.verse === clean && item.keyword === keyword);
+                if (currentDifficulty === "hanlin" && !exists) return false;
+                if (currentDifficulty !== "xiucai" && !exists) return false;
+                return true;
+            }
+
+            function getAIVerse(keyword, used, difficulty) {
+                let candidates = keywordIndex.get(keyword) || [];
+                candidates = candidates.filter(item => !used.has(item.verse));
+                if (candidates.length === 0) return null;
+                if (difficulty === "xiucai") {
+                    const simple = candidates.slice(0, 45);
+                    if (simple.length) return simple[Math.floor(Math.random() * simple.length)].verse;
+                    return candidates[0]?.verse || null;
+                } else if (difficulty === "juren") {
+                    const filtered = candidates.filter(c => !used.has(c.verse));
+                    if (filtered.length === 0) return null;
+                    return filtered[Math.floor(Math.random() * filtered.length)].verse;
+                } else if (difficulty === "jinshi") {
+                    const midLength = candidates.filter(c => c.verse.length >= 6 && c.verse.length <= 12);
+                    const pool = midLength.length ? midLength : candidates;
+                    const randomIdx = Math.floor(Math.random() * pool.length);
+                    return pool[randomIdx].verse;
+                } else {
+                    const best = candidates.sort((a, b) => (b.verse.length - a.verse.length))[0];
+                    return best?.verse || candidates[0]?.verse || null;
+                }
+            }
+
+            function recordGameResult(result) {
+                if (gameResultRecorded) return;
+                gameResultRecorded = true;
+                recordResult(result);
+            }
+
+            async function aiTurn() {
+                if (!gameActive) return;
+                if (isPlayerTurn) return;
+                showMessage("🤖 AI 拈须沉吟...", false);
+                await new Promise(r => setTimeout(r, 620));
+                if (!gameActive || isPlayerTurn) return;
+                const aiVerse = getAIVerse(currentKeyword, usedVerses, currentDifficulty);
+                if (!aiVerse) {
+                    gameActive = false;
+                    addHistory("AI 诗锋", "...... 无言以对", true);
+                    showMessage("🎉 妙哉！AI 才尽，你夺得今日诗魁！ 🎉", false, true);
+                    submitBtn.disabled = true;
+                    // 玩家胜
+                    recordGameResult('win');
+                    updateUI();
+                    return;
+                }
+                usedVerses.add(aiVerse);
+                addHistory("AI 诗锋", aiVerse, true);
+                if (window.speechSynthesis) speakText(`AI 行令：${aiVerse}`, 0.9);
+                round++;
+                updateUI();
+                isPlayerTurn = true;
+                updateUI();
+                inspire = Math.min(3, inspire + 0.2);
+                updateUI();
+                showMessage(`轮到你了，请吟一句含「${currentKeyword}」的诗句`, false);
+                verseInput.value = "";
+                verseInput.focus();
+            }
+
+            async function playerSubmitWithText(rawVerse) {
+                if (!gameActive) { showMessage("诗局已终，请重开", true); return false; }
+                if (!isPlayerTurn) { showMessage("请待AI出句", true); return false; }
+                if (!rawVerse || rawVerse.trim() === "") { showMessage("请录入诗句", true); return false; }
+                if (!validateVerse(rawVerse, currentKeyword)) {
+                    let reason = "";
+                    if (usedVerses.has(rawVerse)) reason = "此句已吟过，不可重复！";
+                    else if (!rawVerse.includes(currentKeyword)) reason = `句中未嵌「${currentKeyword}」字！`;
+                    else if (currentDifficulty !== "xiucai" && !FULL_LIB.some(v => v.verse === rawVerse && v
+                            .keyword === currentKeyword)) reason = "诗库无此句，需经典诗词。";
+                    else reason = "诗句不合飞花之韵";
+                    showMessage(reason, true);
+                    return false;
+                }
+                usedVerses.add(rawVerse);
+                lastPlayerVerse = rawVerse;
+                addHistory("诗客", rawVerse, false);
+                round++;
+                updateUI();
+                isPlayerTurn = false;
+                updateUI();
+                showMessage("🤞 AI 寻章摘句...", false);
+                inspire = Math.min(3, inspire + 0.2);
+                updateUI();
+                await aiTurn();
+                return true;
+            }
+
+            // 玩家认输功能（双击"重开"按钮触发认输）
+            resetBtn.addEventListener('dblclick', function() {
+                if (!gameActive || !isPlayerTurn) return;
+                if (confirm('确认认输？此局将记为失败。')) {
+                    gameActive = false;
+                    addHistory("诗客", "...... 自认才疏", false);
+                    showMessage("😔 你选择了认输，AI 诗锋获胜", false, true);
+                    recordGameResult('lose');
+                    submitBtn.disabled = true;
+                    updateUI();
+                }
+            });
+
+            function playerSubmit() {
+                const val = verseInput.value.trim();
+                playerSubmitWithText(val);
+            }
+
+            function hintAction() {
+                if (!gameActive || !isPlayerTurn) return;
+                if (inspire < 1) { showMessage("灵感枯竭，稍待回合回复", true); return; }
+                inspire -= 1;
+                updateUI();
+                const candidates = keywordIndex.get(currentKeyword) || [];
+                const available = candidates.filter(c => !usedVerses.has(c.verse));
+                if (available.length === 0) { showMessage("诗海无新句，可考虑「换字」", true); return; }
+                const randomHint = available[Math.floor(Math.random() * available.length)].verse;
+                showMessage(`💡 墨韵提示：${randomHint}`, false);
+                if (window.speechSynthesis) speakText(`诗思启发：${randomHint}`, 0.9);
+            }
+
+            function rerollKeyword() {
+                if (!gameActive || !isPlayerTurn) { showMessage("唯有你能在回合中改令", true); return; }
+                if (!rerollAvailable) { showMessage("换字令仅限一次", true); return; }
+                let newKw = ALL_KEYWORDS[Math.floor(Math.random() * ALL_KEYWORDS.length)];
+                while (newKw === currentKeyword && ALL_KEYWORDS.length > 1) newKw = ALL_KEYWORDS[Math.floor(Math
+                .random() * ALL_KEYWORDS.length)];
+                currentKeyword = newKw;
+                rerollAvailable = false;
+                updateUI();
+                showMessage(`换令成功！新关键字 “${currentKeyword}” 续接诗情`, false);
+                if (window.speechSynthesis) speakText(`关键字换为${currentKeyword}`, 0.9);
+            }
+
+            function resetGame() {
+                if (recognition && isListening) { recognition.stop();
+                    isListening = false;
+                    voiceBtn.classList.remove("voice-active"); }
+                // 如果对局未结束且未记录结果，视为平局（超时或异常退出）
+                if (gameActive && !gameResultRecorded && round > 0) {
+                    // 只有进行了至少一轮才记录平局
+                    recordGameResult('draw');
+                }
+                gameActive = true;
+                usedVerses.clear();
+                round = 0;
+                isPlayerTurn = true;
+                inspire = 3.0;
+                rerollAvailable = true;
+                currentDifficulty = difficultySelect.value;
+                const randomStart = ALL_KEYWORDS[Math.floor(Math.random() * ALL_KEYWORDS.length)];
+                currentKeyword = randomStart;
+                lastPlayerVerse = "";
+                gameResultRecorded = false;
+                historyDiv.innerHTML = "";
+                addHistory("诗客", "飞花令起，以诗会友", false);
+                addHistory("AI 诗锋", "请阁下先出句", true);
+                updateUI();
+                verseInput.value = "";
+                verseInput.disabled = false;
+                voiceBtn.disabled = false;
+                showMessage(`墨香新局 · 关键字【${currentKeyword}】 · 君先请`, false, true);
+                verseInput.focus();
+            }
+
+            function startVoiceInput() {
+                if (!recognition) { showMessage("浏览器不支持语音识别，建议使用Chrome", true); return; }
+                if (!gameActive || !isPlayerTurn) { showMessage("此刻不能语音接令", true); return; }
+                if (isListening) { recognition.stop();
+                    isListening = false;
+                    voiceBtn.classList.remove("voice-active"); return; }
+                recognition.start();
+                isListening = true;
+                voiceBtn.classList.add("voice-active");
+                showMessage("🎙️ 请悠然吟出诗句...", false);
+            }
+
+            if (recognition) {
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    showMessage(`闻君吟诵：「${transcript}」`, false);
+                    verseInput.value = transcript;
+                    isListening = false;
+                    voiceBtn.classList.remove("voice-active");
+                    setTimeout(() => {
+                        if (gameActive && isPlayerTurn && transcript) playerSubmitWithText(transcript);
+                    }, 180);
+                };
+                recognition.onerror = (event) => {
+                    showMessage(`语音未明：${event.error}`, true);
+                    isListening = false;
+                    voiceBtn.classList.remove("voice-active");
+                };
+                recognition.onend = () => {
+                    isListening = false;
+                    voiceBtn.classList.remove("voice-active");
+                };
+            }
+
+            function speakLastVerse() {
+                const items = historyDiv.querySelectorAll(".history-item");
+                if (items.length >= 2) {
+                    const lastVerseElem = items[items.length - 1].querySelector(".verse-text");
+                    if (lastVerseElem) { speakText(lastVerseElem.innerText, 0.85); return; }
+                }
+                speakText(`飞花关键字：${currentKeyword}，请君接令`, 0.9);
+            }
+
+            // 事件绑定
+            submitBtn.addEventListener("click", playerSubmit);
+            hintBtn.addEventListener("click", hintAction);
+            rerollBtn.addEventListener("click", rerollKeyword);
+            resetBtn.addEventListener("click", resetGame);
+            voiceBtn.addEventListener("click", startVoiceInput);
+            speakHintBtn.addEventListener("click", speakLastVerse);
+            difficultySelect.addEventListener("change", (e) => {
+                currentDifficulty = e.target.value;
+                if (!gameActive) resetGame();
+                else showMessage(`诗境转为「${e.target.options[e.target.selectedIndex].text}」难度`, false);
+            });
+            verseInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter" && isPlayerTurn && gameActive) playerSubmit();
+            });
+
+            // 加载统计数据并初始化
+            loadStats();
+            resetGame();
+            showHome();
+        })();
+    </script>
+</body>
+</html>

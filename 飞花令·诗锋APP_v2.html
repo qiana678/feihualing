@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>飞花令 · 诗锋</title>
+<style>
+:root{--ink-900:#0F0D0A;--ink-700:#2C2824;--ink-500:#5C5650;--ink-300:#8C8680;--ink-100:#B8B2AC;--paper:#F9F6F0;--paper-card:#FFFDF9;--paper-surface:#F5F1E9;--cinnabar:#C44536;--jade:#2D6A4F;--gold:#B8860B;--space-xs:4px;--space-sm:8px;--space-md:12px;--space-lg:16px;--space-xl:20px;--space-2xl:24px;--space-3xl:32px;--radius-sm:8px;--radius-md:12px;--radius-lg:18px;--radius-xl:24px;--radius-full:9999px;--shadow-sm:0 2px 8px rgba(15,13,10,0.06);--shadow-md:0 8px 24px rgba(15,13,10,0.08);--shadow-lg:0 16px 48px rgba(15,13,10,0.12);--font-display:'Noto Serif SC','STSong','Songti SC',serif;--font-body:'PingFang SC','Microsoft YaHei',sans-serif;--ease-spring:cubic-bezier(0.34,1.56,0.64,1);--ease-out:cubic-bezier(0.19,1,0.22,1)}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{display:flex;justify-content:center;min-height:100dvh;background:var(--paper);font-family:var(--font-body);color:var(--ink-700);line-height:1.6}
+.app-shell{width:100%;max-width:480px;min-height:100dvh;background:var(--paper-card);position:relative;z-index:1;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);overflow-x:hidden}
+.page{display:none;flex-direction:column;flex:1;overflow-y:auto;overflow-x:hidden}
+.page.active{display:flex;animation:pageIn .5s var(--ease-out) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:var(--space-md) var(--space-xl);border-bottom:.5px solid rgba(15,13,10,.06);font-size:.6875rem;color:var(--ink-300);letter-spacing:.04em}
+.hero-badge{display:inline-flex;align-items:center;gap:var(--space-xs);font-size:.6875rem;font-weight:600;color:var(--cinnabar);background:rgba(196,69,54,.08);padding:var(--space-xs) var(--space-md);border-radius:var(--radius-full);letter-spacing:.06em;margin-bottom:var(--space-xl)}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--cinnabar)}
+.hero-title{font-family:var(--font-display);font-size:2.5rem;font-weight:900;color:var(--ink-900);letter-spacing:.08em;line-height:1.2;margin-bottom:var(--space-xs)}
+.hero-title .accent{color:var(--cinnabar)}
+.hero-subtitle{font-size:.8125rem;color:var(--ink-300);letter-spacing:.1em;margin-bottom:var(--space-3xl)}
+#homePage{padding:var(--space-3xl) var(--space-xl) var(--space-xl);align-items:center;text-align:center}
+.draw-stage{width:100%;max-width:360px;margin-bottom:var(--space-xl)}
+.draw-vessel{background:var(--paper-surface);border:1px dashed rgba(15,13,10,.1);border-radius:var(--radius-lg);padding:var(--space-2xl);cursor:pointer;transition:all .3s var(--ease-spring);position:relative;overflow:hidden;pointer-events:auto;user-select:none}
+.draw-vessel:hover{border-color:var(--cinnabar);box-shadow:0 0 0 4px rgba(196,69,54,.08)}
+.draw-vessel:active{transform:scale(.97)}
+.draw-emoji{font-size:2.8rem;display:block;margin-bottom:var(--space-md)}
+.draw-label{font-family:var(--font-display);font-size:1.0625rem;font-weight:700;color:var(--ink-700);letter-spacing:.06em}
+.draw-hint{font-size:.6875rem;color:var(--ink-300);margin-top:var(--space-xs)}
+.age-pills{display:flex;gap:var(--space-sm);justify-content:center;margin-top:var(--space-md);flex-wrap:wrap}
+.age-pill{font-size:.6875rem;padding:2px var(--space-md);border-radius:var(--radius-full);font-weight:500;border:1px solid}
+.age-pill.teen{color:#5B8C5A;border-color:rgba(91,140,90,.3);background:rgba(91,140,90,.05)}
+.age-pill.youth{color:#B8860B;border-color:rgba(184,134,11,.3);background:rgba(184,134,11,.05)}
+.age-pill.mid{color:#7B4B8A;border-color:rgba(123,75,138,.3);background:rgba(123,75,138,.05)}
+.age-pill.elder{color:#C44536;border-color:rgba(196,69,54,.3);background:rgba(196,69,54,.05)}
+.char-reveal{display:none;width:100%;max-width:360px;background:var(--paper-card);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-md);border:1px solid rgba(15,13,10,.06);animation:revealIn .5s var(--ease-spring) both}
+@keyframes revealIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.char-vs-row{display:flex;align-items:center;justify-content:center;gap:var(--space-lg);padding:var(--space-xl) var(--space-xl) var(--space-md)}
+.vs-player-card{text-align:center;flex:1;max-width:120px}
+.vs-avatar{width:80px;height:80px;border-radius:50%;margin:0 auto var(--space-sm);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2.8rem;background:var(--paper-surface);box-shadow:var(--shadow-sm)}
+.vs-avatar img{width:100%;height:100%;object-fit:cover}
+.vs-avatar.teen{box-shadow:0 0 0 4px rgba(91,140,90,.15)}
+.vs-avatar.youth{box-shadow:0 0 0 4px rgba(184,134,11,.15)}
+.vs-avatar.mid{box-shadow:0 0 0 4px rgba(123,75,138,.15)}
+.vs-avatar.elder{box-shadow:0 0 0 4px rgba(196,69,54,.15)}
+.vs-avatar.landed{animation:landBounce .5s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes landBounce{0%{transform:scale(1.3)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+.vs-name{font-family:var(--font-display);font-size:.9375rem;font-weight:700;color:var(--ink-700)}
+.vs-sub{font-size:.6875rem;color:var(--ink-300);margin-top:1px}
+.vs-icon{font-family:var(--font-display);font-size:1.5rem;font-weight:900;color:var(--cinnabar);opacity:.25;flex-shrink:0}
+.char-actions{display:flex;gap:var(--space-sm);padding:var(--space-md) var(--space-xl) var(--space-xl)}
+.btn{font-family:var(--font-body);font-weight:600;border:none;cursor:pointer;border-radius:var(--radius-md);transition:all .3s var(--ease-spring);letter-spacing:.03em;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-xs)}
+.btn:active{transform:scale(.96)}
+.btn-outline{flex:1;padding:var(--space-md);font-size:.8125rem;background:transparent;border:1px solid rgba(15,13,10,.1);color:var(--ink-500)}
+.btn-primary{flex:2;padding:var(--space-md);font-size:.9375rem;background:var(--cinnabar);color:#fff;box-shadow:0 4px 16px rgba(196,69,54,.2)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#gamePage{padding:0;overflow:hidden}
+.game-topbar{display:flex;align-items:center;gap:var(--space-sm);padding:var(--space-md) var(--space-lg);background:var(--paper-card);border-bottom:.5px solid rgba(15,13,10,.06);position:sticky;top:0;z-index:10;flex-shrink:0}
+.btn-icon{width:36px;height:36px;border-radius:50%;border:1px solid rgba(15,13,10,.08);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-500);font-size:1.1rem;transition:all .15s;flex-shrink:0}
+.game-meta{display:flex;align-items:center;gap:var(--space-md);flex:1;flex-wrap:wrap}
+.game-title{font-family:var(--font-display);font-weight:700;font-size:.9375rem;color:var(--ink-900)}
+.diff-select{font-family:var(--font-body);font-size:.6875rem;font-weight:500;color:var(--ink-500);background:var(--paper-surface);border:1px solid rgba(15,13,10,.06);border-radius:var(--radius-full);padding:2px var(--space-md);cursor:pointer;outline:none}
+.scores{display:flex;gap:var(--space-lg);font-size:.6875rem;color:var(--ink-500);margin-left:auto;font-weight:500}
+.scores .score-item{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.player{background:var(--jade)}.dot.ai{background:var(--cinnabar)}
+.keyword-stage{text-align:center;padding:var(--space-2xl) var(--space-xl) var(--space-md);flex-shrink:0}
+.keyword-hint{font-size:.6875rem;color:var(--ink-300);letter-spacing:.1em;margin-bottom:var(--space-sm)}
+.keyword-char{font-family:var(--font-display);font-size:4.5rem;font-weight:900;color:var(--ink-900);line-height:1;transition:transform .5s var(--ease-spring)}
+.keyword-char.bounce{animation:kwBounce .5s var(--ease-spring)}
+@keyframes kwBounce{0%{transform:scale(.5);opacity:0}50%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.turn-indicator{font-size:.6875rem;color:var(--ink-300);margin-top:var(--space-md);letter-spacing:.06em}
+.voice-status{display:inline-flex;align-items:center;gap:4px;font-size:.6875rem;color:var(--jade);background:rgba(45,106,79,.07);padding:2px var(--space-md);border-radius:var(--radius-full);margin-top:var(--space-sm)}
+.timer-bar{width:100%;height:3px;background:rgba(15,13,10,.05);border-radius:var(--radius-full);margin-top:var(--space-sm);overflow:hidden}
+.timer-fill{height:100%;background:var(--cinnabar);border-radius:var(--radius-full);transition:width 1s linear}
+.timer-fill.warning{background:var(--gold)}.timer-fill.urgent{background:var(--cinnabar);animation:timerPulse .5s ease-in-out infinite}
+@keyframes timerPulse{0%,100%{opacity:1}50%{opacity:.4}}
+.verse-list{flex:1;min-height:0;overflow-y:auto;padding:var(--space-sm) var(--space-lg)}
+.verse-entry{display:flex;gap:var(--space-md);padding:var(--space-md);margin-bottom:var(--space-sm);border-radius:var(--radius-md);background:var(--paper-card);border:1px solid rgba(15,13,10,.04);animation:verseSlide .4s var(--ease-out) both;cursor:pointer}
+.verse-entry.player{border-left:3px solid var(--jade)}.verse-entry.ai{border-left:3px solid var(--cinnabar)}
+@keyframes verseSlide{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.verse-side{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;min-width:40px}
+.verse-side .speaker{font-family:var(--font-display);font-size:.6875rem;font-weight:700}
+.verse-entry.player .speaker{color:var(--jade)}.verse-entry.ai .speaker{color:var(--cinnabar)}
+.verse-side .turn-num{font-size:.625rem;color:var(--ink-300)}
+.verse-main{flex:1;min-width:0}
+.verse-text{font-family:var(--font-display);font-size:.9375rem;color:var(--ink-700);line-height:1.7;word-break:break-word}
+.verse-source{font-size:.6875rem;color:var(--ink-300);margin-top:2px;font-style:italic}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--space-3xl);text-align:center;color:var(--ink-300);opacity:.6}
+.empty-icon{font-size:2rem;margin-bottom:var(--space-md)}
+.empty-text{font-family:var(--font-display);font-size:.8125rem;letter-spacing:.04em}
+.action-bar{background:var(--paper-card);border-top:1px solid rgba(15,13,10,.06);padding:var(--space-lg);padding-bottom:calc(var(--space-lg) + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(15,13,10,.03);flex-shrink:0}
+.input-wrap{position:relative;margin-bottom:var(--space-md)}
+.verse-input{width:100%;padding:var(--space-md) var(--space-lg);padding-right:60px;font-family:var(--font-display);font-size:.9375rem;border:1.5px solid rgba(15,13,10,.1);border-radius:var(--radius-md);background:var(--paper-surface);color:var(--ink-700);outline:none;transition:all .3s}
+.verse-input:focus{border-color:var(--cinnabar);box-shadow:0 0 0 4px rgba(196,69,54,.08)}
+.verse-input::placeholder{color:var(--ink-300);font-style:italic}
+.verse-input:disabled{opacity:.5;cursor:not-allowed}
+.char-count{position:absolute;right:var(--space-md);top:50%;transform:translateY(-50%);font-size:.6875rem;color:var(--ink-300);pointer-events:none}
+.suggestions-panel{position:absolute;bottom:calc(100% + 4px);left:0;right:0;max-height:260px;overflow-y:auto;background:var(--paper-card);border:1px solid rgba(15,13,10,.08);border-radius:var(--radius-md);box-shadow:var(--shadow-md);z-index:20;display:none}
+.suggestions-panel.active{display:block;animation:suggestIn .2s var(--ease-out) both}
+@keyframes suggestIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.suggestion-item{padding:var(--space-sm) var(--space-md);cursor:pointer;border-bottom:1px solid rgba(15,13,10,.03);transition:background .12s}
+.suggestion-item:last-child{border-bottom:none}
+.suggestion-item:hover,.suggestion-item.highlighted{background:rgba(196,69,54,.06)}
+.suggestion-verse{font-family:var(--font-display);font-size:.875rem;color:var(--ink-700);line-height:1.5;word-break:break-word}
+.suggestion-verse .hl{color:var(--cinnabar);font-weight:700}
+.suggestion-verse .kw-mark{color:var(--gold);font-weight:700}
+.suggestion-meta{font-size:.6875rem;color:var(--ink-300);margin-top:1px}
+.suggestion-empty{padding:var(--space-md);text-align:center;font-size:.8125rem;color:var(--ink-300)}
+.action-btns{display:flex;gap:var(--space-sm)}
+.btn-action{flex:1;padding:var(--space-md) var(--space-sm);font-family:var(--font-body);font-size:.8125rem;font-weight:600;border-radius:var(--radius-md);border:none;cursor:pointer;letter-spacing:.03em;transition:all .3s var(--ease-spring);display:flex;align-items:center;justify-content:center;gap:4px}
+.btn-action:active{transform:scale(.96)}
+.btn-action:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn-action.primary{background:var(--cinnabar);color:#fff;box-shadow:0 4px 12px rgba(196,69,54,.16)}
+.btn-action.ghost{flex:0 0 auto;width:44px;padding:var(--space-md) 0;background:transparent;border:1.5px solid rgba(15,13,10,.08);color:var(--ink-500);font-size:1rem}
+.btn-action.secondary{background:var(--paper-surface);color:var(--ink-500);border:1px solid rgba(15,13,10,.06)}
+.btn-action.ghost.recording{border-color:var(--jade);color:var(--jade);background:rgba(45,106,79,.07);animation:recPulse 1.5s ease-in-out infinite}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 4px rgba(45,106,79,.07)}50%{box-shadow:0 0 0 12px rgba(45,106,79,.03)}}
+.modal-overlay{position:fixed;top:0;left:0;width:100vw;height:100dvh;background:rgba(15,13,10,.35);backdrop-filter:blur(6px);z-index:100;display:flex;align-items:center;justify-content:center;padding:var(--space-xl);opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.active{opacity:1;pointer-events:auto}
+.modal{background:var(--paper-card);border-radius:var(--radius-xl);width:100%;max-width:420px;max-height:78vh;overflow-y:auto;box-shadow:var(--shadow-lg);transform:translateY(16px);transition:transform .5s var(--ease-spring)}
+.modal-overlay.active .modal{transform:translateY(0)}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;padding:var(--space-xl);border-bottom:1px solid rgba(15,13,10,.05);position:sticky;top:0;background:var(--paper-card);z-index:1}
+.modal-title{font-family:var(--font-display);font-size:1.25rem;font-weight:700;color:var(--ink-900)}
+.modal-meta{font-size:.6875rem;color:var(--ink-300);margin-top:2px}
+.modal-body{padding:var(--space-xl);font-family:var(--font-display);font-size:.9375rem;line-height:2.1;color:var(--ink-700);white-space:pre-wrap;word-break:break-word;text-align:center}
+.modal-body .hl{color:var(--cinnabar);font-weight:700;background:rgba(196,69,54,.08);padding:0 3px;border-radius:2px}
+.modal-footer{display:flex;gap:var(--space-sm);padding:var(--space-lg) var(--space-xl) var(--space-xl);flex-wrap:wrap;justify-content:center}
+.btn-modal{padding:var(--space-md) var(--space-xl);font-family:var(--font-body);font-size:.8125rem;font-weight:600;border-radius:var(--radius-md);border:none;cursor:pointer;letter-spacing:.03em;transition:all .3s var(--ease-spring)}
+.btn-modal:active{transform:scale(.96)}
+.btn-modal.primary{background:var(--cinnabar);color:#fff}
+.btn-modal.secondary{background:transparent;border:1px solid rgba(15,13,10,.1);color:var(--ink-500)}
+.toasts{position:fixed;top:var(--space-xl);left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:var(--space-sm);align-items:center;pointer-events:none}
+.toast{padding:var(--space-md) var(--space-xl);background:var(--ink-900);color:#fff;font-size:.8125rem;font-weight:500;border-radius:var(--radius-full);box-shadow:var(--shadow-md);animation:toastIn .3s ease-out both,toastOut .3s ease-out 2.5s both;white-space:nowrap;pointer-events:auto}
+.toast.err{background:var(--cinnabar)}.toast.ok{background:var(--jade)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-16px)}}
+.draw-vessel.preparing .draw-emoji{animation:bambooShake .15s ease-in-out infinite}
+@keyframes bambooShake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-3px) rotate(-3deg)}50%{transform:translateX(0) rotate(0)}75%{transform:translateX(3px) rotate(3deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+/* 自定义对决 */
+.custom-match{width:100%;max-width:360px;margin-top:var(--space-xl);padding:var(--space-lg);background:var(--paper-surface);border-radius:var(--radius-lg);border:1px solid rgba(15,13,10,.06)}
+.custom-title{font-family:var(--font-display);font-size:.8125rem;font-weight:700;color:var(--ink-500);letter-spacing:.06em;margin-bottom:var(--space-md);text-align:center}
+.custom-row{display:flex;gap:var(--space-md);margin-bottom:var(--space-md)}
+.custom-col{flex:1;text-align:center}
+.custom-col label{display:block;font-size:.6875rem;color:var(--ink-300);margin-bottom:var(--space-xs);letter-spacing:.04em}
+.custom-select{width:100%;padding:var(--space-sm) var(--space-md);font-family:var(--font-body);font-size:.8125rem;border:1px solid rgba(15,13,10,.1);border-radius:var(--radius-md);background:var(--paper-card);color:var(--ink-700);outline:none;cursor:pointer}
+.custom-select:focus{border-color:var(--cinnabar)}
+.avatar-picker{display:flex;flex-direction:column;align-items:center;gap:2px}
+.avatar-pick-display{width:64px;height:64px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--paper-card);box-shadow:var(--shadow-sm);border:3px solid var(--cinnabar);transition:all .25s}
+.avatar-pick-display img{width:100%;height:100%;object-fit:cover}
+.pick-arrow{border:none;background:transparent;cursor:pointer;color:var(--ink-300);font-size:.875rem;padding:2px var(--space-sm);transition:color .15s;line-height:1}
+.pick-arrow:hover{color:var(--cinnabar)}
+.pick-name{font-size:.6875rem;font-weight:600;color:var(--ink-700);text-align:center;white-space:nowrap;max-width:80px;overflow:hidden;text-overflow:ellipsis}
+/* 战绩 */
+.stats-link{display:inline-block;margin-top:var(--space-md);font-size:.6875rem;color:var(--ink-300);cursor:pointer;letter-spacing:.04em;text-decoration:underline;text-underline-offset:4px}
+.stats-summary{display:flex;gap:var(--space-md);justify-content:center;margin-bottom:var(--space-lg)}
+.stat-card{text-align:center;padding:var(--space-md) var(--space-lg);background:var(--paper-surface);border-radius:var(--radius-md);min-width:70px}
+.stat-card .stat-num{font-family:var(--font-display);font-size:1.5rem;font-weight:900;color:var(--ink-900)}
+.stat-card .stat-label{font-size:.625rem;color:var(--ink-300);letter-spacing:.04em}
+.stat-card.win .stat-num{color:var(--jade)}.stat-card.lose .stat-num{color:var(--cinnabar)}
+.history-list{max-height:360px;overflow-y:auto;padding:0 var(--space-lg)}
+.history-card{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-md);margin-bottom:var(--space-sm);background:var(--paper-surface);border-radius:var(--radius-md);border:1px solid rgba(15,13,10,.04)}
+.history-card .hc-avatars{display:flex;align-items:center;gap:var(--space-xs);flex-shrink:0}
+.history-card .hc-av{width:36px;height:36px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:var(--paper-card);box-shadow:var(--shadow-sm)}
+.history-card .hc-av img{width:100%;height:100%;object-fit:cover}
+.history-card .hc-vs{font-family:var(--font-display);font-size:.625rem;font-weight:900;color:var(--cinnabar);opacity:.3}
+.history-card .hc-info{flex:1;min-width:0}
+.history-card .hc-names{font-size:.8125rem;font-weight:600;color:var(--ink-700)}
+.history-card .hc-meta{font-size:.625rem;color:var(--ink-300);margin-top:1px}
+.history-card .hc-right{text-align:right;flex-shrink:0}
+.history-card .hc-result{font-family:var(--font-display);font-size:.75rem;font-weight:700}
+.history-card .hc-result.win{color:var(--jade)}.history-card .hc-result.lose{color:var(--cinnabar)}.history-card .hc-result.draw{color:var(--gold)}
+.history-card .hc-score{font-size:.625rem;color:var(--ink-300)}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="topbar"><span id="statusTime">--:--</span><span>飞花令 · 诗锋</span></div>
+
+  <div class="page active" id="homePage">
+    <span class="hero-badge">新韵 · 诗词对弈</span>
+    <h1 class="hero-title">飞花<span class="accent">令</span></h1>
+    <p class="hero-subtitle">以诗为剑 · 墨海争锋</p>
+    <div class="draw-stage" id="drawStage">
+      <div class="draw-vessel" id="drawVessel" onclick="drawCharacter()">
+        <span class="draw-emoji">🎋</span>
+        <div class="draw-label">抽取角色</div>
+        <div class="draw-hint">随机抽取你的诗人身份</div>
+        <div class="age-pills"><span class="age-pill teen">少年</span><span class="age-pill youth">青年</span><span class="age-pill mid">中年</span><span class="age-pill elder">老年</span></div>
+      </div>
+      <div class="char-reveal" id="charReveal">
+        <div class="char-vs-row">
+          <div class="vs-player-card"><div class="vs-avatar" id="playerVsAv"></div><div class="vs-name" id="vsPlayerName">——</div><div class="vs-sub" id="vsPlayerTitle">——</div></div>
+          <span class="vs-icon">VS</span>
+          <div class="vs-player-card"><div class="vs-avatar" id="oppVsAv"></div><div class="vs-name" id="vsOppName">——</div><div class="vs-sub" id="vsOppTitle">——</div></div>
+        </div>
+        <div class="char-actions">
+          <button class="btn btn-outline" onclick="drawCharacter()">重新抽取</button>
+          <button class="btn btn-primary" id="btnStartFight" onclick="startGame()">开始对弈 →</button>
+        </div>
+      </div>
+    </div>
+    <div class="custom-match">
+      <div class="custom-title">🎯 自定义对决</div>
+      <div class="custom-row">
+        <div class="custom-col"><label>我的角色</label><div class="avatar-picker"><button class="pick-arrow" onclick="cyclePlayer(-1)">▲</button><div class="avatar-pick-display" id="playerDisplay"></div><button class="pick-arrow" onclick="cyclePlayer(1)">▼</button><div class="pick-name" id="playerPickName"></div></div></div>
+        <div class="custom-col"><label>对手诗人</label><div class="avatar-picker"><button class="pick-arrow" onclick="cycleOpp(-1)">▲</button><div class="avatar-pick-display" id="oppDisplay"></div><button class="pick-arrow" onclick="cycleOpp(1)">▼</button><div class="pick-name" id="oppPickName"></div></div></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="customStart()">开始自定义对决 →</button>
+    </div>
+    <div class="stats-link" onclick="showHistory()">📊 战绩回顾</div>
+  </div>
+
+  <div class="page" id="gamePage">
+    <div class="game-topbar">
+      <button class="btn-icon" onclick="goHome()">←</button>
+      <div class="game-meta"><span class="game-title">诗锋对决</span>
+        <select class="diff-select" id="diffSelect" onchange="changeDiff()"><option value="easy">初窥门径</option><option value="medium" selected>登堂入室</option><option value="hard">炉火纯青</option></select>
+      </div>
+      <div class="scores"><span class="score-item"><span class="dot player"></span><span id="playerScoreLabel">——</span> <span id="playerScore">0</span></span>
+        <span class="score-item"><span class="dot ai"></span><span id="aiScoreLabel">——</span> <span id="aiScore">0</span></span></div>
+    </div>
+    <div class="keyword-stage"><div class="keyword-hint">— 本轮关键字 —</div><div class="keyword-char" id="kwChar">花</div><div class="turn-indicator">当前回合 · <span class="active" id="turnWho">——</span></div><div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div><div class="voice-status" id="voiceBadge">🎙 普通话语音就绪</div></div>
+    <div class="verse-list" id="verseList"><div class="empty-state" id="emptyHint"><div class="empty-icon">🍂</div><div class="empty-text">墨香待染，请吟诗起笔</div></div></div>
+    <div class="action-bar">
+      <div class="input-wrap"><input class="verse-input" id="verseInput" placeholder="请输入含关键字的诗句…" maxlength="100" autocomplete="off" oninput="updateCharCount();onVerseInput()" onkeydown="onVerseKeydown(event)" onblur="setTimeout(hideSuggestions,150)"><span class="char-count" id="charCount">0/100</span><div class="suggestions-panel" id="suggestPanel"></div></div>
+      <div class="action-btns">
+        <button class="btn-action ghost" id="btnVoice" onclick="toggleVoice()" title="语音输入">🎙</button>
+        <button class="btn-action secondary" id="btnHint" onclick="getHint()">💡 提示</button>
+        <button class="btn-action primary" id="btnSubmit" onclick="submitVerse()">出招</button>
+        <button class="btn-action secondary" id="btnSpeak" onclick="speakLastVerse()">🔊 念诗</button>
+        <button class="btn-action secondary" id="btnSkip" onclick="skipTurn()">跳过</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="poemModal" onclick="if(event.target===this)closePoemModal()">
+  <div class="modal">
+    <div class="modal-header"><div><div class="modal-title" id="modalTitle">诗词全文</div><div class="modal-meta" id="modalMeta">—</div></div><button class="btn-icon" onclick="closePoemModal()">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer"><button class="btn-modal secondary" onclick="closePoemModal()">关闭</button><button class="btn-modal primary" onclick="speakFullPoem()">🔊 朗诵全诗</button><button class="btn-modal secondary" onclick="copyPoem()">📋 复制全文</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="historyModal" onclick="if(event.target===this)closeHistory()">
+  <div class="modal">
+    <div class="modal-header"><div><div class="modal-title">对战战绩</div><div class="modal-meta" id="historyMeta">——</div></div><button class="btn-icon" onclick="closeHistory()">✕</button></div>
+    <div class="stats-summary" id="statsSummary"></div>
+    <div class="history-list" id="historyList"></div>
+    <div class="modal-footer"><button class="btn-modal secondary" onclick="clearHistory()">清除记录</button><button class="btn-modal primary" onclick="closeHistory()">关闭</button></div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ==================== 角色数据 ====================
+const CHARACTERS=[
+  {id:'shitong',name:'诗童',title:'初涉诗坛·天真烂漫',age:'少年',ageClass:'teen',emoji:'👦',avatar:'images/wanjia/shitong.png'},
+  {id:'moya',name:'墨芽',title:'墨池新芽·朝气蓬勃',age:'少年',ageClass:'teen',emoji:'🌱',avatar:'images/wanjia/moya.png'},
+  {id:'qingjin',name:'青衿',title:'青青子衿·书生意气',age:'少年',ageClass:'teen',emoji:'📚',avatar:'images/wanjia/qingjin.png'},
+  {id:'moke',name:'墨客',title:'挥毫泼墨·风华正茂',age:'青年',ageClass:'youth',emoji:'✒️',avatar:'images/wanjia/moke.png'},
+  {id:'shixia',name:'诗侠',title:'仗剑天涯·诗酒年华',age:'青年',ageClass:'youth',emoji:'⚔️',avatar:'images/wanjia/shixia.png'},
+  {id:'hanlin',name:'翰林',title:'才高八斗·学贯古今',age:'青年',ageClass:'youth',emoji:'🎓',avatar:'images/wanjia/hanlin.png'},
+  {id:'moweng',name:'墨翁',title:'墨池老手·沉稳内敛',age:'中年',ageClass:'mid',emoji:'🏮',avatar:'images/wanjia/moweng.png'},
+  {id:'yashi',name:'雅士',title:'竹林雅集·淡泊明志',age:'中年',ageClass:'mid',emoji:'🎋',avatar:'images/wanjia/yashi.png'},
+  {id:'hongru',name:'鸿儒',title:'谈笑鸿儒·博学笃行',age:'中年',ageClass:'mid',emoji:'📜',avatar:'images/wanjia/hongru.png'},
+  {id:'shixian',name:'诗仙',title:'诗坛泰斗·飘然若仙',age:'老年',ageClass:'elder',emoji:'☁️',avatar:'images/wanjia/shixian.png'},
+  {id:'mosheng',name:'墨圣',title:'墨海圣手·返璞归真',age:'老年',ageClass:'elder',emoji:'🏔️',avatar:'images/wanjia/mosheng.png'},
+  {id:'taidou',name:'泰斗',title:'泰山北斗·德高望重',age:'老年',ageClass:'elder',emoji:'⛰️',avatar:'images/wanjia/taidou.png'},
+];
+const OPPONENTS=[
+  {id:'libai',name:'李白',title:'诗仙·青莲居士',emoji:'☁️',era:'唐',avatar:'images/shiren/libai.png',weight:10},
+  {id:'dufu',name:'杜甫',title:'诗圣·少陵野老',emoji:'🏛️',era:'唐',avatar:'images/shiren/dufu.png',weight:10},
+  {id:'baijuyi',name:'白居易',title:'诗魔·醉吟先生',emoji:'🍂',era:'唐',avatar:'images/shiren/baijuyi.png',weight:8},
+  {id:'sushi',name:'苏轼',title:'诗神·东坡居士',emoji:'🌕',era:'宋',avatar:'images/shiren/sushi.png',weight:8},
+  {id:'wangwei',name:'王维',title:'诗佛·摩诘居士',emoji:'🏔️',era:'唐',avatar:'images/shiren/wangwei.png',weight:7},
+  {id:'lihe',name:'李贺',title:'诗鬼·长吉体',emoji:'👻',era:'唐',avatar:'images/shiren/lihe.png',weight:4},
+  {id:'hezhizhang',name:'贺知章',title:'诗狂·四明狂客',emoji:'🍷',era:'唐',avatar:'images/shiren/hezhizhang.png',weight:3},
+  {id:'wangbo',name:'王勃',title:'诗杰·初唐四杰',emoji:'🌊',era:'唐',avatar:'images/shiren/wangbo.png',weight:3},
+  {id:'liqingzhao',name:'李清照',title:'词宗·易安居士',emoji:'🪷',era:'宋',avatar:'images/shiren/liqingzhao.png',weight:6},
+  {id:'caiwenji',name:'蔡文姬',title:'琴仙·胡笳绝响',emoji:'🎵',era:'汉',avatar:'images/shiren/caiwenji.png',weight:2},
+  {id:'xuetao',name:'薛涛',title:'校书·扫眉才子',emoji:'📝',era:'唐',avatar:'images/shiren/xuetao.png',weight:2},
+  {id:'yuxuanji',name:'鱼玄机',title:'道姑·蕙兰诗才',emoji:'🏯',era:'唐',avatar:'images/shiren/yuxuanji.png',weight:2},
+  {id:'shangguanwaner',name:'上官婉儿',title:'昭容·巾帼宰相',emoji:'👑',era:'唐',avatar:'images/shiren/shangguanwaner.png',weight:2},
+  {id:'zhushuzhen',name:'朱淑真',title:'幽栖·断肠词人',emoji:'🌙',era:'宋',avatar:'images/shiren/zhushuzhen.png',weight:2},
+];
+
+const $=id=>document.getElementById(id);
+// DOM 元素快捷引用
+const verseInput=$('verseInput'),btnHint=$('btnHint'),btnSubmit=$('btnSubmit'),btnSpeak=$('btnSpeak'),btnSkip=$('btnSkip'),btnVoice=$('btnVoice');
+const drawVessel=$('drawVessel'),charReveal=$('charReveal'),homePage=$('homePage'),gamePage=$('gamePage'),verseList=$('verseList'),emptyHint=$('emptyHint');
+const kwChar=$('kwChar'),turnWho=$('turnWho'),playerScore=$('playerScore'),aiScore=$('aiScore'),playerScoreLabel=$('playerScoreLabel'),aiScoreLabel=$('aiScoreLabel');
+const charCount=$('charCount'),voiceBadge=$('voiceBadge'),poemModal=$('poemModal'),modalTitle=$('modalTitle'),modalMeta=$('modalMeta'),modalBody=$('modalBody');
+const toasts=$('toasts'),statusTime=$('statusTime'),playerVsAv=$('playerVsAv'),oppVsAv=$('oppVsAv'),vsPlayerName=$('vsPlayerName'),vsOppName=$('vsOppName');
+const vsPlayerTitle=$('vsPlayerTitle'),vsOppTitle=$('vsOppTitle'),diffSelect=$('diffSelect');
+let POEM_LIB=[],keywordIndex=new Map(),ALL_KEYWORDS=[],dataReady=false;
+let gs={keyword:'花',pScore:0,aScore:0,isPlayerTurn:true,_usedArr:[],round:0,maxRound:-1,diff:'medium',curPoem:null,aiThinking:false,pChar:null,opp:null,hintsRemain:5,hintsUsed:0,gameId:0,_submitting:false};
+let selectedChar=null,selectedOpp=null,recognition=null,isListening=false;
+
+// ==================== 数据加载 (内置数据同步就绪) ====================
+function buildIndex(){keywordIndex=new Map();for(const p of POEM_LIB){const k=p.keyword;if(!keywordIndex.has(k))keywordIndex.set(k,[]);if(!keywordIndex.get(k).some(e=>e.verse===p.verse))keywordIndex.get(k).push(p);}ALL_KEYWORDS=[...new Set(POEM_LIB.map(p=>p.keyword))];buildKeywordPools();}
+// 按诗句数量排序，分三个难度池
+let KW_EASY=[],KW_MEDIUM=[],KW_HARD=[];
+function buildKeywordPools(){
+  const ranked=[...keywordIndex.entries()].sort((a,b)=>b[1].length-a[1].length).map(e=>e[0]);
+  KW_EASY=ranked.slice(0,12);      // 前12
+  KW_MEDIUM=ranked.slice(0,20);    // 前20
+  KW_HARD=ranked.slice(4,24);      // 后20 (排名5-24)
+}
+fallbackData(); // ← 同步执行，dataReady=true 立即生效
+// 可选增强：后台加载 JSON
+async function tryJSON(){try{const r=await fetch('tang_poems.json');if(r.ok){POEM_LIB=await r.json();buildIndex();console.log('JSON增强：'+POEM_LIB.length+'条')}}catch(e){}}
+tryJSON();
+function fallbackData(){
+  POEM_LIB=[
+    {verse:'床前明月光，疑是地上霜。',keyword:'月',title:'静夜思',poet:'李白',dynasty:'唐',full:'床前明月光，\n疑是地上霜。\n举头望明月，\n低头思故乡。'},
+    {verse:'举头望明月，低头思故乡。',keyword:'月',title:'静夜思',poet:'李白',dynasty:'唐',full:'床前明月光，\n疑是地上霜。\n举头望明月，\n低头思故乡。'},
+    {verse:'月落乌啼霜满天，江枫渔火对愁眠。',keyword:'月',title:'枫桥夜泊',poet:'张继',dynasty:'唐',full:'月落乌啼霜满天，\n江枫渔火对愁眠。\n姑苏城外寒山寺，\n夜半钟声到客船。'},
+    {verse:'举杯邀明月，对影成三人。',keyword:'月',title:'月下独酌',poet:'李白',dynasty:'唐',full:'花间一壶酒，\n独酌无相亲。\n举杯邀明月，\n对影成三人。'},
+    {verse:'海上生明月，天涯共此时。',keyword:'月',title:'望月怀远',poet:'张九龄',dynasty:'唐',full:'海上生明月，\n天涯共此时。\n情人怨遥夜，\n竟夕起相思。'},
+    {verse:'春眠不觉晓，处处闻啼鸟。',keyword:'春',title:'春晓',poet:'孟浩然',dynasty:'唐',full:'春眠不觉晓，\n处处闻啼鸟。\n夜来风雨声，\n花落知多少。'},
+    {verse:'野火烧不尽，春风吹又生。',keyword:'春',title:'赋得古原草送别',poet:'白居易',dynasty:'唐',full:'离离原上草，\n一岁一枯荣。\n野火烧不尽，\n春风吹又生。'},
+    {verse:'红豆生南国，春来发几枝。',keyword:'春',title:'相思',poet:'王维',dynasty:'唐',full:'红豆生南国，\n春来发几枝。\n愿君多采撷，\n此物最相思。'},
+    {verse:'国破山河在，城春草木深。',keyword:'春',title:'春望',poet:'杜甫',dynasty:'唐',full:'国破山河在，\n城春草木深。\n感时花溅泪，\n恨别鸟惊心。\n烽火连三月，\n家书抵万金。\n白头搔更短，\n浑欲不胜簪。'},
+    {verse:'春草明年绿，王孙归不归。',keyword:'春',title:'山中送别',poet:'王维',dynasty:'唐',full:'山中相送罢，\n日暮掩柴扉。\n春草明年绿，\n王孙归不归。'},
+    {verse:'夜来风雨声，花落知多少。',keyword:'花',title:'春晓',poet:'孟浩然',dynasty:'唐',full:'春眠不觉晓，\n处处闻啼鸟。\n夜来风雨声，\n花落知多少。'},
+    {verse:'借问酒家何处有，牧童遥指杏花村。',keyword:'花',title:'清明',poet:'杜牧',dynasty:'唐',full:'清明时节雨纷纷，\n路上行人欲断魂。\n借问酒家何处有，\n牧童遥指杏花村。'},
+    {verse:'停车坐爱枫林晚，霜叶红于二月花。',keyword:'花',title:'山行',poet:'杜牧',dynasty:'唐',full:'远上寒山石径斜，\n白云生处有人家。\n停车坐爱枫林晚，\n霜叶红于二月花。'},
+    {verse:'感时花溅泪，恨别鸟惊心。',keyword:'花',title:'春望',poet:'杜甫',dynasty:'唐',full:'国破山河在，\n城春草木深。\n感时花溅泪，\n恨别鸟惊心。\n烽火连三月，\n家书抵万金。\n白头搔更短，\n浑欲不胜簪。'},
+    {verse:'花间一壶酒，独酌无相亲。',keyword:'花',title:'月下独酌',poet:'李白',dynasty:'唐',full:'花间一壶酒，\n独酌无相亲。\n举杯邀明月，\n对影成三人。'},
+    {verse:'白日依山尽，黄河入海流。',keyword:'山',title:'登鹳雀楼',poet:'王之涣',dynasty:'唐',full:'白日依山尽，\n黄河入海流。\n欲穷千里目，\n更上一层楼。'},
+    {verse:'白日依山尽',keyword:'山',title:'登鹳雀楼',poet:'王之涣',dynasty:'唐',full:'白日依山尽，\n黄河入海流。\n欲穷千里目，\n更上一层楼。'},
+    {verse:'空山不见人，但闻人语响。',keyword:'山',title:'鹿柴',poet:'王维',dynasty:'唐',full:'空山不见人，\n但闻人语响。\n返景入深林，\n复照青苔上。'},
+    {verse:'远上寒山石径斜，白云生处有人家。',keyword:'山',title:'山行',poet:'杜牧',dynasty:'唐',full:'远上寒山石径斜，\n白云生处有人家。\n停车坐爱枫林晚，\n霜叶红于二月花。'},
+    {verse:'会当凌绝顶，一览众山小。',keyword:'山',title:'望岳',poet:'杜甫',dynasty:'唐',full:'岱宗夫如何？\n齐鲁青未了。\n造化钟神秀，\n阴阳割昏晓。\n荡胸生曾云，\n决眦入归鸟。\n会当凌绝顶，\n一览众山小。'},
+    {verse:'锄禾日当午，汗滴禾下土。',keyword:'日',title:'悯农',poet:'李绅',dynasty:'唐',full:'锄禾日当午，\n汗滴禾下土。\n谁知盘中餐，\n粒粒皆辛苦。'},
+    {verse:'日照香炉生紫烟，遥看瀑布挂前川。',keyword:'日',title:'望庐山瀑布',poet:'李白',dynasty:'唐',full:'日照香炉生紫烟，\n遥看瀑布挂前川。\n飞流直下三千尺，\n疑是银河落九天。'},
+    {verse:'离离原上草，一岁一枯荣。',keyword:'草',title:'赋得古原草送别',poet:'白居易',dynasty:'唐',full:'离离原上草，一岁一枯荣。野火烧不尽，春风吹又生。远芳侵古道，晴翠接荒城。又送王孙去，萋萋满别情。'},
+    {verse:'遍插茱萸少一人',keyword:'人',title:'九月九日忆山东兄弟',poet:'王维',dynasty:'唐',full:'独在异乡为异客，\n每逢佳节倍思亲。\n遥知兄弟登高处，\n遍插茱萸少一人。'},
+    {verse:'劝君更尽一杯酒，西出阳关无故人。',keyword:'人',title:'送元二使安西',poet:'王维',dynasty:'唐',full:'渭城朝雨浥轻尘，客舍青青柳色新。劝君更尽一杯酒，西出阳关无故人。'},
+    {verse:'前不见古人，后不见来者。',keyword:'人',title:'登幽州台歌',poet:'陈子昂',dynasty:'唐',full:'前不见古人，\n后不见来者。\n念天地之悠悠，\n独怆然而涕下！'},
+    {verse:'醉卧沙场君莫笑，古来征战几人回？',keyword:'人',title:'凉州词',poet:'王翰',dynasty:'唐',full:'葡萄美酒夜光杯，\n欲饮琵琶马上催。\n醉卧沙场君莫笑，\n古来征战几人回？'},
+    {verse:'一骑红尘妃子笑，无人知是荔枝来。',keyword:'人',title:'过华清宫',poet:'杜牧',dynasty:'唐',full:'长安回望绣成堆，\n山顶千门次第开。\n一骑红尘妃子笑，\n无人知是荔枝来。'},
+    {verse:'清明时节雨纷纷，路上行人欲断魂。',keyword:'雨',title:'清明',poet:'杜牧',dynasty:'唐',full:'清明时节雨纷纷，\n路上行人欲断魂。\n借问酒家何处有，\n牧童遥指杏花村。'},
+    {verse:'好雨知时节，当春乃发生。',keyword:'雨',title:'春夜喜雨',poet:'杜甫',dynasty:'唐',full:'好雨知时节，\n当春乃发生。\n随风潜入夜，\n润物细无声。'},
+    {verse:'何当共剪西窗烛，却话巴山夜雨时。',keyword:'雨',title:'夜雨寄北',poet:'李商隐',dynasty:'唐',full:'君问归期未有期，\n巴山夜雨涨秋池。\n何当共剪西窗烛，\n却话巴山夜雨时。'},
+    {verse:'东边日出西边雨，道是无晴却有晴。',keyword:'雨',title:'竹枝词',poet:'刘禹锡',dynasty:'唐',full:'杨柳青青江水平，\n闻郎江上踏歌声。\n东边日出西边雨，\n道是无晴却有晴。'},
+    {verse:'天街小雨润如酥，草色遥看近却无。',keyword:'雨',title:'早春呈水部张十八员外',poet:'韩愈',dynasty:'唐',full:'天街小雨润如酥，\n草色遥看近却无。\n最是一年春好处，\n绝胜烟柳满皇都。'},
+    {verse:'随风潜入夜，润物细无声。',keyword:'风',title:'春夜喜雨',poet:'杜甫',dynasty:'唐',full:'好雨知时节，\n当春乃发生。\n随风潜入夜，\n润物细无声。'},
+    {verse:'长风破浪会有时，直挂云帆济沧海。',keyword:'风',title:'行路难',poet:'李白',dynasty:'唐',full:'金樽清酒斗十千，\n玉盘珍羞直万钱。\n停杯投箸不能食，\n拔剑四顾心茫然。\n欲渡黄河冰塞川，\n将登太行雪满山。\n闲来垂钓碧溪上，\n忽复乘舟梦日边。\n行路难，行路难，\n多歧路，今安在？\n长风破浪会有时，\n直挂云帆济沧海。'},
+    {verse:'羌笛何须怨杨柳，春风不度玉门关。',keyword:'风',title:'凉州词',poet:'王之涣',dynasty:'唐',full:'黄河远上白云间，\n一片孤城万仞山。\n羌笛何须怨杨柳，\n春风不度玉门关。'},
+    {verse:'北风卷地白草折，胡天八月即飞雪。',keyword:'风',title:'白雪歌送武判官归京',poet:'岑参',dynasty:'唐',full:'北风卷地白草折，\n胡天八月即飞雪。\n忽如一夜春风来，\n千树万树梨花开。'},
+    {verse:'江南好，风景旧曾谙。',keyword:'风',title:'忆江南',poet:'白居易',dynasty:'唐',full:'江南好，\n风景旧曾谙。\n日出江花红胜火，\n春来江水绿如蓝。\n能不忆江南？'},
+    {verse:'两个黄鹂鸣翠柳，一行白鹭上青天。',keyword:'天',title:'绝句',poet:'杜甫',dynasty:'唐',full:'两个黄鹂鸣翠柳，一行白鹭上青天。窗含西岭千秋雪，门泊东吴万里船。'},
+    {verse:'飞流直下三千尺，疑是银河落九天。',keyword:'天',title:'望庐山瀑布',poet:'李白',dynasty:'唐',full:'日照香炉生紫烟，\n遥看瀑布挂前川。\n飞流直下三千尺，\n疑是银河落九天。'},
+    {verse:'孤帆远影碧空尽，唯见长江天际流。',keyword:'天',title:'黄鹤楼送孟浩然之广陵',poet:'李白',dynasty:'唐',full:'故人西辞黄鹤楼，\n烟花三月下扬州。\n孤帆远影碧空尽，\n唯见长江天际流。'},
+    {verse:'在天愿作比翼鸟，在地愿为连理枝。',keyword:'天',title:'长恨歌',poet:'白居易',dynasty:'唐',full:'汉皇重色思倾国，\n御宇多年求不得。\n杨家有女初长成，\n养在深闺人未识。\n天生丽质难自弃，\n一朝选在君王侧。\n回眸一笑百媚生，\n六宫粉黛无颜色。\n春寒赐浴华清池，\n温泉水滑洗凝脂。\n侍儿扶起娇无力，\n始是新承恩泽时。\n云鬓花颜金步摇，\n芙蓉帐暖度春宵。\n春宵苦短日高起，\n从此君王不早朝。\n在天愿作比翼鸟，\n在地愿为连理枝。\n天长地久有时尽，\n此恨绵绵无绝期。'},
+    {verse:'海内存知己，天涯若比邻。',keyword:'天',title:'送杜少府之任蜀州',poet:'王勃',dynasty:'唐',full:'城阙辅三秦，\n风烟望五津。\n与君离别意，\n同是宦游人。\n海内存知己，\n天涯若比邻。\n无为在歧路，\n儿女共沾巾。'},
+    {verse:'朝辞白帝彩云间，千里江陵一日还。',keyword:'云',title:'早发白帝城',poet:'李白',dynasty:'唐',full:'朝辞白帝彩云间，\n千里江陵一日还。\n两岸猿声啼不住，\n轻舟已过万重山。'},
+    {verse:'云横秦岭家何在，雪拥蓝关马不前。',keyword:'云',title:'左迁至蓝关示侄孙湘',poet:'韩愈',dynasty:'唐',full:'一封朝奏九重天，\n夕贬潮州路八千。\n欲为圣明除弊事，\n肯将衰朽惜残年！\n云横秦岭家何在，\n雪拥蓝关马不前。\n知汝远来应有意，\n好收吾骨瘴江边。'},
+    {verse:'晴空一鹤排云上，便引诗情到碧霄。',keyword:'云',title:'秋词',poet:'刘禹锡',dynasty:'唐',full:'自古逢秋悲寂寥，我言秋日胜春朝。晴空一鹤排云上，便引诗情到碧霄。'},
+    {verse:'来如春梦几多时，去似朝云无觅处。',keyword:'云',title:'花非花',poet:'白居易',dynasty:'唐',full:'花非花，雾非雾。夜半来，天明去。来如春梦几多时，去似朝云无觅处。'},
+    {verse:'李白乘舟将欲行，忽闻岸上踏歌声。',keyword:'歌',title:'赠汪伦',poet:'李白',dynasty:'唐',full:'李白乘舟将欲行，\n忽闻岸上踏歌声。\n桃花潭水深千尺，\n不及汪伦送我情。'},
+    {verse:'与君歌一曲，请君为我倾耳听。',keyword:'歌',title:'将进酒',poet:'李白',dynasty:'唐',full:'与君歌一曲，请君为我倾耳听。钟鼓馔玉不足贵，但愿长醉不复醒。'},
+    {verse:'天门中断楚江开，碧水东流至此回。',keyword:'水',title:'望天门山',poet:'李白',dynasty:'唐',full:'天门中断楚江开，\n碧水东流至此回。\n两岸青山相对出，\n孤帆一片日边来。'},
+    {verse:'抽刀断水水更流，举杯消愁愁更愁。',keyword:'水',title:'宣州谢朓楼饯别校书叔云',poet:'李白',dynasty:'唐',full:'弃我去者，昨日之日不可留。乱我心者，今日之日多烦忧。长风万里送秋雁，对此可以酣高楼。蓬莱文章建安骨，中间小谢又清发。俱怀逸兴壮思飞，欲上青天揽明月。抽刀断水水更流，举杯消愁愁更愁。人生在世不称意，明朝散发弄扁舟。'},
+    {verse:'一道残阳铺水中，半江瑟瑟半江红。',keyword:'水',title:'暮江吟',poet:'白居易',dynasty:'唐',full:'一道残阳铺水中，半江瑟瑟半江红。可怜九月初三夜，露似真珠月似弓。'},
+    {verse:'曾经沧海难为水，除却巫山不是云。',keyword:'水',title:'离思',poet:'元稹',dynasty:'唐',full:'曾经沧海难为水，\n除却巫山不是云。\n取次花丛懒回顾，\n半缘修道半缘君。'},
+    {verse:'孤舟蓑笠翁，独钓寒江雪。',keyword:'雪',title:'江雪',poet:'柳宗元',dynasty:'唐',full:'千山鸟飞绝，\n万径人踪灭。\n孤舟蓑笠翁，\n独钓寒江雪。'},
+    {verse:'窗含西岭千秋雪，门泊东吴万里船。',keyword:'雪',title:'绝句',poet:'杜甫',dynasty:'唐',full:'两个黄鹂鸣翠柳，\n一行白鹭上青天。\n窗含西岭千秋雪，\n门泊东吴万里船。'},
+    {verse:'遥知不是雪',keyword:'雪',title:'梅花',poet:'王安石',dynasty:'宋',full:'墙角数枝梅，\n凌寒独自开。\n遥知不是雪，\n为有暗香来。'},
+    {verse:'风雪夜归人',keyword:'雪',title:'逢雪宿芙蓉山主人',poet:'刘长卿',dynasty:'唐',full:'日暮苍山远，\n天寒白屋贫。\n柴门闻犬吠，\n风雪夜归人。'},
+    {verse:'锦瑟无端五十弦，一弦一柱思华年。',keyword:'年',title:'锦瑟',poet:'李商隐',dynasty:'唐',full:'锦瑟无端五十弦，一弦一柱思华年。庄生晓梦迷蝴蝶，望帝春心托杜鹃。沧海月明珠有泪，蓝田日暖玉生烟。此情可待成追忆，只是当时已惘然。'},
+    {verse:'十年磨一剑，霜刃未曾试。',keyword:'年',title:'剑客',poet:'贾岛',dynasty:'唐',full:'十年磨一剑，霜刃未曾试。今日把示君，谁有不平事。'},
+    {verse:'此情可待成追忆，只是当时已惘然。',keyword:'情',title:'锦瑟',poet:'李商隐',dynasty:'唐',full:'锦瑟无端五十弦，一弦一柱思华年。庄生晓梦迷蝴蝶，望帝春心托杜鹃。沧海月明珠有泪，蓝田日暖玉生烟。此情可待成追忆，只是当时已惘然。'},
+    {verse:'此情无计可消除，才下眉头，却上心头。',keyword:'情',title:'一剪梅',poet:'李清照',dynasty:'宋',full:'红藕香残玉簟秋。\n轻解罗裳，独上兰舟。\n云中谁寄锦书来，\n雁字回时，月满西楼。\n花自飘零水自流。\n一种相思，两处闲愁。\n此情无计可消除，\n才下眉头，却上心头。'},
+    {verse:'多情却似总无情，唯觉樽前笑不成。',keyword:'情',title:'赠别',poet:'杜牧',dynasty:'唐',full:'多情却似总无情，唯觉樽前笑不成。蜡烛有心还惜别，替人垂泪到天明。'},
+    {verse:'葡萄美酒夜光杯，欲饮琵琶马上催。',keyword:'酒',title:'凉州词',poet:'王翰',dynasty:'唐',full:'葡萄美酒夜光杯，\n欲饮琵琶马上催。\n醉卧沙场君莫笑，\n古来征战几人回？'},
+    {verse:'金樽清酒斗十千',keyword:'酒',title:'行路难',poet:'李白',dynasty:'唐',full:'金樽清酒斗十千，\n玉盘珍羞直万钱。\n停杯投箸不能食，\n拔剑四顾心茫然。'},
+    {verse:'借问酒家何处有',keyword:'酒',title:'清明',poet:'杜牧',dynasty:'唐',full:'清明时节雨纷纷，\n路上行人欲断魂。\n借问酒家何处有，\n牧童遥指杏花村。'},
+    {verse:'浊酒一杯家万里',keyword:'酒',title:'渔家傲',poet:'范仲淹',dynasty:'宋',full:'塞下秋来风景异，\n衡阳雁去无留意。\n浊酒一杯家万里，\n燕然未勒归无计。'},
+    {verse:'酒逢知己饮',keyword:'酒',title:'增广贤文',poet:'佚名',dynasty:'明',full:'酒逢知己饮，\n诗向会人吟。\n相识满天下，\n知心能几人。'},
+    {verse:'文章千古事，得失寸心知。',keyword:'心',title:'偶题',poet:'杜甫',dynasty:'唐',full:'文章千古事，得失寸心知。\n作者皆殊列，名声岂浪垂。'},
+    {verse:'安能摧眉折腰事权贵，使我不得开心颜。',keyword:'心',title:'梦游天姥吟留别',poet:'李白',dynasty:'唐',full:'世间行乐亦如此，古来万事东流水。安能摧眉折腰事权贵，使我不得开心颜。'},
+    {verse:'白发三千丈，缘愁似个长。',keyword:'愁',title:'秋浦歌',poet:'李白',dynasty:'唐',full:'白发三千丈，缘愁似个长。\n不知明镜里，何处得秋霜。'},
+    {verse:'别有幽愁暗恨生，此时无声胜有声。',keyword:'愁',title:'琵琶行',poet:'白居易',dynasty:'唐',full:'冰泉冷涩弦凝绝，凝绝不通声暂歇。别有幽愁暗恨生，此时无声胜有声。'},
+    {verse:'可怜夜半虚前席，不问苍生问鬼神。',keyword:'夜',title:'贾生',poet:'李商隐',dynasty:'唐',full:'宣室求贤访逐臣，贾生才调更无伦。可怜夜半虚前席，不问苍生问鬼神。'},
+    {verse:'惟将终夜长开眼，报答平生未展眉。',keyword:'夜',title:'遣悲怀',poet:'元稹',dynasty:'唐',full:'闲坐悲君亦自悲，百年都是几多时。邓攸无子寻知命，潘岳悼亡犹费词。同穴窅冥何所望，他生缘会更难期。惟将终夜长开眼，报答平生未展眉。'},
+    {verse:'独坐幽篁里，弹琴复长啸。',keyword:'琴',title:'竹里馆',poet:'王维',dynasty:'唐',full:'独坐幽篁里，弹琴复长啸。深林人不知，明月来相照。'},
+    {verse:'十年一觉扬州梦，赢得青楼薄幸名。',keyword:'梦',title:'遣怀',poet:'杜牧',dynasty:'唐',full:'落魄江湖载酒行，楚腰纤细掌中轻。十年一觉扬州梦，赢得青楼薄幸名。'},
+    {verse:'醉里挑灯看剑，梦回吹角连营。',keyword:'梦',title:'破阵子',poet:'辛弃疾',dynasty:'宋',full:'醉里挑灯看剑，梦回吹角连营。八百里分麾下炙，五十弦翻塞外声。沙场秋点兵。马作的卢飞快，弓如霹雳弦惊。了却君王天下事，赢得生前身后名。可怜白发生。'},
+    {verse:'银烛秋光冷画屏，轻罗小扇扑流萤。',keyword:'秋',title:'秋夕',poet:'杜牧',dynasty:'唐',full:'银烛秋光冷画屏，轻罗小扇扑流萤。天阶夜色凉如水，坐看牵牛织女星。'},
+    {verse:'塞下秋来风景异，衡阳雁去无留意。',keyword:'秋',title:'渔家傲',poet:'范仲淹',dynasty:'宋',full:'塞下秋来风景异，衡阳雁去无留意。四面边声连角起，千嶂里，长烟落日孤城闭。浊酒一杯家万里，燕然未勒归无计。羌管悠悠霜满地，人不寐，将军白发征夫泪。'},
+    {verse:'座中泣下谁最多，江州司马青衫湿。',keyword:'江',title:'琵琶行',poet:'白居易',dynasty:'唐',full:'凄凄不似向前声，满座重闻皆掩泣。座中泣下谁最多，江州司马青衫湿。'},
+    {verse:'大江东去，浪淘尽，千古风流人物。',keyword:'江',title:'念奴娇',poet:'苏轼',dynasty:'宋',full:'大江东去，浪淘尽，千古风流人物。故垒西边，人道是，三国周郎赤壁。'}
+  ,
+    {verse:'两岸猿声啼不住，轻舟已过万重山。',keyword:'山',title:'早发白帝城',poet:'李白',dynasty:'唐',full:'朝辞白帝彩云间，\n千里江陵一日还。\n两岸猿声啼不住，\n轻舟已过万重山。'},
+    {verse:'故人西辞黄鹤楼，烟花三月下扬州。',keyword:'花',title:'黄鹤楼送孟浩然之广陵',poet:'李白',dynasty:'唐',full:'故人西辞黄鹤楼，\n烟花三月下扬州。\n孤帆远影碧空尽，\n唯见长江天际流。'},
+    {verse:'桃花潭水深千尺，不及汪伦送我情。',keyword:'花',title:'赠汪伦',poet:'李白',dynasty:'唐',full:'李白乘舟将欲行，\n忽闻岸上踏歌声。\n桃花潭水深千尺，\n不及汪伦送我情。'},
+    {verse:'两岸青山相对出，孤帆一片日边来。',keyword:'山',title:'望天门山',poet:'李白',dynasty:'唐',full:'天门中断楚江开，\n碧水东流至此回。\n两岸青山相对出，\n孤帆一片日边来。'},
+    {verse:'云想衣裳花想容，春风拂槛露华浓。',keyword:'花',title:'清平调',poet:'李白',dynasty:'唐',full:'云想衣裳花想容，\n春风拂槛露华浓。\n若非群玉山头见，\n会向瑶台月下逢。'},
+    {verse:'相看两不厌，只有敬亭山。',keyword:'山',title:'独坐敬亭山',poet:'李白',dynasty:'唐',full:'众鸟高飞尽，\n孤云独去闲。\n相看两不厌，\n只有敬亭山。'},
+    {verse:'大漠孤烟直，长河落日圆。',keyword:'日',title:'使至塞上',poet:'王维',dynasty:'唐',full:'单车欲问边，属国过居延。征蓬出汉塞，归雁入胡天。大漠孤烟直，长河落日圆。萧关逢候骑，都护在燕然。'},
+    {verse:'明月松间照，清泉石上流。',keyword:'月',title:'山居秋暝',poet:'王维',dynasty:'唐',full:'空山新雨后，\n天气晚来秋。\n明月松间照，\n清泉石上流。'},
+    {verse:'空山新雨后，天气晚来秋。',keyword:'山',title:'山居秋暝',poet:'王维',dynasty:'唐',full:'空山新雨后，\n天气晚来秋。\n明月松间照，\n清泉石上流。'},
+    {verse:'人闲桂花落，夜静春山空。',keyword:'花',title:'鸟鸣涧',poet:'王维',dynasty:'唐',full:'人闲桂花落，\n夜静春山空。\n月出惊山鸟，\n时鸣春涧中。'},
+    {verse:'月出惊山鸟，时鸣春涧中。',keyword:'月',title:'鸟鸣涧',poet:'王维',dynasty:'唐',full:'人闲桂花落，\n夜静春山空。\n月出惊山鸟，\n时鸣春涧中。'},
+    {verse:'千山鸟飞绝，万径人踪灭。',keyword:'山',title:'江雪',poet:'柳宗元',dynasty:'唐',full:'千山鸟飞绝，\n万径人踪灭。\n孤舟蓑笠翁，\n独钓寒江雪。'},
+    {verse:'黄河远上白云间，一片孤城万仞山。',keyword:'山',title:'凉州词',poet:'王之涣',dynasty:'唐',full:'黄河远上白云间，\n一片孤城万仞山。\n羌笛何须怨杨柳，\n春风不度玉门关。'},
+    {verse:'春风不度玉门关。',keyword:'春',title:'凉州词',poet:'王之涣',dynasty:'唐',full:'黄河远上白云间，\n一片孤城万仞山。\n羌笛何须怨杨柳，\n春风不度玉门关。'},
+    {verse:'秦时明月汉时关，万里长征人未还。',keyword:'月',title:'出塞',poet:'王昌龄',dynasty:'唐',full:'秦时明月汉时关，\n万里长征人未还。\n但使龙城飞将在，\n不教胡马度阴山。'},
+    {verse:'忽如一夜春风来，千树万树梨花开。',keyword:'花',title:'白雪歌送武判官归京',poet:'岑参',dynasty:'唐',full:'北风卷地白草折，\n胡天八月即飞雪。\n忽如一夜春风来，\n千树万树梨花开。'},
+    {verse:'春江潮水连海平，海上明月共潮生。',keyword:'月',title:'春江花月夜',poet:'张若虚',dynasty:'唐',full:'春江潮水连海平，\n海上明月共潮生。\n滟滟随波千万里，\n何处春江无月明！'},
+    {verse:'不知细叶谁裁出，二月春风似剪刀。',keyword:'春',title:'咏柳',poet:'贺知章',dynasty:'唐',full:'碧玉妆成一树高，万条垂下绿丝绦。不知细叶谁裁出，二月春风似剪刀。'},
+    {verse:'日出江花红胜火，春来江水绿如蓝。',keyword:'花',title:'忆江南',poet:'白居易',dynasty:'唐',full:'江南好，\n风景旧曾谙。\n日出江花红胜火，\n春来江水绿如蓝。\n能不忆江南？'},
+    {verse:'可怜九月初三夜，露似真珠月似弓。',keyword:'月',title:'暮江吟',poet:'白居易',dynasty:'唐',full:'一道残阳铺水中，\n半江瑟瑟半江红。\n可怜九月初三夜，\n露似真珠月似弓。'},
+    {verse:'乱花渐欲迷人眼，浅草才能没马蹄。',keyword:'花',title:'钱塘湖春行',poet:'白居易',dynasty:'唐',full:'孤山寺北贾亭西，\n水面初平云脚低。\n几处早莺争暖树，\n谁家新燕啄春泥。\n乱花渐欲迷人眼，\n浅草才能没马蹄。\n最爱湖东行不足，\n绿杨阴里白沙堤。'},
+    {verse:'相见时难别亦难，东风无力百花残。',keyword:'花',title:'无题',poet:'李商隐',dynasty:'唐',full:'相见时难别亦难，\n东风无力百花残。\n春蚕到死丝方尽，\n蜡炬成灰泪始干。'},
+    {verse:'春蚕到死丝方尽，蜡炬成灰泪始干。',keyword:'春',title:'无题',poet:'李商隐',dynasty:'唐',full:'相见时难别亦难，\n东风无力百花残。\n春蚕到死丝方尽，\n蜡炬成灰泪始干。'},
+    {verse:'昨夜星辰昨夜风',keyword:'风',title:'无题',poet:'李商隐',dynasty:'唐',full:'昨夜星辰昨夜风，\n画楼西畔桂堂东。\n身无彩凤双飞翼，\n心有灵犀一点通。'},
+    {verse:'沉舟侧畔千帆过，病树前头万木春。',keyword:'春',title:'酬乐天扬州初逢席上见赠',poet:'刘禹锡',dynasty:'唐',full:'巴山楚水凄凉地，\n二十三年弃置身。\n怀旧空吟闻笛赋，\n到乡翻似烂柯人。\n沉舟侧畔千帆过，\n病树前头万木春。\n今日听君歌一曲，\n暂凭杯酒长精神。'},
+    {verse:'山不在高，有仙则名。',keyword:'山',title:'陋室铭',poet:'刘禹锡',dynasty:'唐',full:'山不在高，\n有仙则名。\n水不在深，\n有龙则灵。'},
+    {verse:'落霞与孤鹜齐飞，秋水共长天一色。',keyword:'天',title:'滕王阁序',poet:'王勃',dynasty:'唐',full:'豫章故郡，洪都新府。落霞与孤鹜齐飞，秋水共长天一色。渔舟唱晚，响穷彭蠡之滨。'},
+    {verse:'念天地之悠悠，独怆然而涕下！',keyword:'天',title:'登幽州台歌',poet:'陈子昂',dynasty:'唐',full:'前不见古人，\n后不见来者。\n念天地之悠悠，\n独怆然而涕下！'},
+    {verse:'姑苏城外寒山寺，夜半钟声到客船。',keyword:'山',title:'枫桥夜泊',poet:'张继',dynasty:'唐',full:'月落乌啼霜满天，\n江枫渔火对愁眠。\n姑苏城外寒山寺，\n夜半钟声到客船。'},
+    {verse:'商女不知亡国恨，隔江犹唱后庭花。',keyword:'花',title:'泊秦淮',poet:'杜牧',dynasty:'唐',full:'烟笼寒水月笼沙，\n夜泊秦淮近酒家。\n商女不知亡国恨，\n隔江犹唱后庭花。'},
+    {verse:'东风不与周郎便，铜雀春深锁二乔。',keyword:'风',title:'赤壁',poet:'杜牧',dynasty:'唐',full:'折戟沉沙铁未销，\n自将磨洗认前朝。\n东风不与周郎便，\n铜雀春深锁二乔。'},
+    {verse:'最是一年春好处，绝胜烟柳满皇都。',keyword:'春',title:'早春呈水部张十八员外',poet:'韩愈',dynasty:'唐',full:'天街小雨润如酥，\n草色遥看近却无。\n最是一年春好处，\n绝胜烟柳满皇都。'},
+    {verse:'谁言寸草心，报得三春晖。',keyword:'春',title:'游子吟',poet:'孟郊',dynasty:'唐',full:'慈母手中线，\n游子身上衣。\n临行密密缝，\n意恐迟迟归。\n谁言寸草心，\n报得三春晖。'},
+    {verse:'春风得意马蹄疾，一日看尽长安花。',keyword:'花',title:'登科后',poet:'孟郊',dynasty:'唐',full:'昔日龌龊不足夸，\n今朝放荡思无涯。\n春风得意马蹄疾，\n一日看尽长安花。'},
+    {verse:'春潮带雨晚来急',keyword:'春',title:'滁州西涧',poet:'韦应物',dynasty:'唐',full:'独怜幽草涧边生，\n上有黄鹂深树鸣。\n春潮带雨晚来急，\n野渡无人舟自横。'},
+    {verse:'春潮带雨晚来急，野渡无人舟自横。',keyword:'雨',title:'滁州西涧',poet:'韦应物',dynasty:'唐',full:'独怜幽草涧边生，\n上有黄鹂深树鸣。\n春潮带雨晚来急，\n野渡无人舟自横。'},
+    {verse:'人面不知何处去，桃花依旧笑春风。',keyword:'花',title:'题都城南庄',poet:'崔护',dynasty:'唐',full:'去年今日此门中，\n人面桃花相映红。\n人面不知何处去，\n桃花依旧笑春风。'},
+    {verse:'江畔何人初见月？江月何年初照人？',keyword:'月',title:'春江花月夜',poet:'张若虚',dynasty:'唐',full:'春江潮水连海平，\n海上明月共潮生。\n江畔何人初见月？\n江月何年初照人？\n人生代代无穷已，\n江月年年望相似。'},
+    {verse:'潮平两岸阔，风正一帆悬。',keyword:'风',title:'次北固山下',poet:'王湾',dynasty:'唐',full:'客路青山外，\n行舟绿水前。\n潮平两岸阔，\n风正一帆悬。\n海日生残夜，\n江春入旧年。\n乡书何处达？\n归雁洛阳边。'},
+    {verse:'海日生残夜，江春入旧年。',keyword:'日',title:'次北固山下',poet:'王湾',dynasty:'唐',full:'客路青山外，\n行舟绿水前。\n潮平两岸阔，\n风正一帆悬。\n海日生残夜，\n江春入旧年。\n乡书何处达？\n归雁洛阳边。'},
+    {verse:'正是江南好风景，落花时节又逢君。',keyword:'花',title:'江南逢李龟年',poet:'杜甫',dynasty:'唐',full:'岐王宅里寻常见，\n崔九堂前几度闻。\n正是江南好风景，\n落花时节又逢君。'},
+    {verse:'风急天高猿啸哀',keyword:'天',title:'登高',poet:'杜甫',dynasty:'唐',full:'风急天高猿啸哀，\n渚清沙白鸟飞回。\n无边落木萧萧下，\n不尽长江滚滚来。'},
+    {verse:'风急天高猿啸哀，渚清沙白鸟飞回。',keyword:'风',title:'登高',poet:'杜甫',dynasty:'唐',full:'风急天高猿啸哀，\n渚清沙白鸟飞回。\n无边落木萧萧下，\n不尽长江滚滚来。'},
+    {verse:'安得广厦千万间，大庇天下寒士俱欢颜。',keyword:'天',title:'茅屋为秋风所破歌',poet:'杜甫',dynasty:'唐',full:'安得广厦千万间，\n大庇天下寒士俱欢颜，\n风雨不动安如山。'},
+    {verse:'黑云翻墨未遮山，白雨跳珠乱入船。',keyword:'山',title:'六月二十七日望湖楼醉书',poet:'苏轼',dynasty:'宋',full:'黑云翻墨未遮山，\n白雨跳珠乱入船。\n卷地风来忽吹散，\n望湖楼下水如天。'},
+    {verse:'不识庐山真面目，只缘身在此山中。',keyword:'山',title:'题西林壁',poet:'苏轼',dynasty:'宋',full:'横看成岭侧成峰，\n远近高低各不同。\n不识庐山真面目，\n只缘身在此山中。'},
+    {verse:'但愿人长久，千里共婵娟。',keyword:'人',title:'水调歌头',poet:'苏轼',dynasty:'宋',full:'明月几时有？\n把酒问青天。\n不知天上宫阙，\n今夕是何年。\n人有悲欢离合，\n月有阴晴圆缺，\n此事古难全。\n但愿人长久，\n千里共婵娟。'},
+    {verse:'人有悲欢离合，月有阴晴圆缺。',keyword:'月',title:'水调歌头',poet:'苏轼',dynasty:'宋',full:'明月几时有？\n把酒问青天。\n不知天上宫阙，\n今夕是何年。\n人有悲欢离合，\n月有阴晴圆缺，\n此事古难全。\n但愿人长久，\n千里共婵娟。'},
+    {verse:'春风又绿江南岸，明月何时照我还。',keyword:'月',title:'泊船瓜洲',poet:'王安石',dynasty:'宋',full:'京口瓜洲一水间，\n钟山只隔数重山。\n春风又绿江南岸，\n明月何时照我还。'},
+    {verse:'山重水复疑无路，柳暗花明又一村。',keyword:'花',title:'游山西村',poet:'陆游',dynasty:'宋',full:'莫笑农家腊酒浑，\n丰年留客足鸡豚。\n山重水复疑无路，\n柳暗花明又一村。'},
+    {verse:'花近高楼伤客心',keyword:'花',title:'登楼',poet:'杜甫',dynasty:'唐',full:'花近高楼伤客心，\n万方多难此登临。\n锦江春色来天地，\n玉垒浮云变古今。'},
+    {verse:'黄四娘家花满蹊',keyword:'花',title:'江畔独步寻花',poet:'杜甫',dynasty:'唐',full:'黄四娘家花满蹊，\n千朵万朵压枝低。\n留连戏蝶时时舞，\n自在娇莺恰恰啼。'},
+    {verse:'月是故乡明',keyword:'月',title:'月夜忆舍弟',poet:'杜甫',dynasty:'唐',full:'戍鼓断人行，\n边秋一雁声。\n露从今夜白，\n月是故乡明。'},
+    {verse:'明月几时有',keyword:'月',title:'水调歌头',poet:'苏轼',dynasty:'宋',full:'明月几时有？\n把酒问青天。\n不知天上宫阙，\n今夕是何年。'},
+    {verse:'远看山有色',keyword:'山',title:'画',poet:'王维',dynasty:'唐',full:'远看山有色，\n近听水无声。\n春去花还在，\n人来鸟不惊。'},
+    {verse:'一览众山小',keyword:'山',title:'望岳',poet:'杜甫',dynasty:'唐',full:'岱宗夫如何？\n齐鲁青未了。\n造化钟神秀，\n阴阳割昏晓。\n荡胸生曾云，\n决眦入归鸟。\n会当凌绝顶，\n一览众山小。'},
+    {verse:'江山如画',keyword:'山',title:'念奴娇·赤壁怀古',poet:'苏轼',dynasty:'宋',full:'大江东去，浪淘尽，\n千古风流人物。\n江山如画，一时多少豪杰。'},
+    {verse:'把酒问青天',keyword:'酒',title:'水调歌头',poet:'苏轼',dynasty:'宋',full:'明月几时有？\n把酒问青天。\n不知天上宫阙，\n今夕是何年。'},
+    {verse:'劝君更尽一杯酒',keyword:'酒',title:'送元二使安西',poet:'王维',dynasty:'唐',full:'渭城朝雨浥轻尘，\n客舍青青柳色新。\n劝君更尽一杯酒，\n西出阳关无故人。'},
+    {verse:'花间一壶酒',keyword:'酒',title:'月下独酌',poet:'李白',dynasty:'唐',full:'花间一壶酒，\n独酌无相亲。\n举杯邀明月，\n对影成三人。'},
+    {verse:'好雨知时节',keyword:'雨',title:'春夜喜雨',poet:'杜甫',dynasty:'唐',full:'好雨知时节，\n当春乃发生。\n随风潜入夜，\n润物细无声。'},
+    {verse:'长风破浪会有时',keyword:'风',title:'行路难',poet:'李白',dynasty:'唐',full:'金樽清酒斗十千，\n玉盘珍羞直万钱。\n停杯投箸不能食，\n拔剑四顾心茫然。\n欲渡黄河冰塞川，\n将登太行雪满山。\n长风破浪会有时，\n直挂云帆济沧海。'},
+    {verse:'人间四月芳菲尽',keyword:'人',title:'大林寺桃花',poet:'白居易',dynasty:'唐',full:'人间四月芳菲尽，\n山寺桃花始盛开。\n长恨春归无觅处，\n不知转入此中来。'},
+    {verse:'人间有味是清欢',keyword:'人',title:'浣溪沙',poet:'苏轼',dynasty:'宋',full:'细雨斜风作晓寒，\n淡烟疏柳媚晴滩。\n入淮清洛渐漫漫。\n雪沫乳花浮午盏，\n蓼茸蒿笋试春盘。\n人间有味是清欢。'},
+    {verse:'人生得意须尽欢',keyword:'人',title:'将进酒',poet:'李白',dynasty:'唐',full:'君不见，黄河之水天上来，\n奔流到海不复回。\n君不见，高堂明镜悲白发，\n朝如青丝暮成雪。\n人生得意须尽欢，\n莫使金樽空对月。\n天生我材必有用，\n千金散尽还复来。'},
+    {verse:'天生我材必有用，千金散尽还复来。',keyword:'天',title:'将进酒',poet:'李白',dynasty:'唐',full:'君不见，黄河之水天上来，\n奔流到海不复回。\n君不见，高堂明镜悲白发，\n朝如青丝暮成雪。\n人生得意须尽欢，\n莫使金樽空对月。\n天生我材必有用，\n千金散尽还复来。'},
+    {verse:'致君尧舜上，再使风俗淳。',keyword:'风',title:'奉赠韦左丞丈二十二韵',poet:'杜甫',dynasty:'唐',full:'纨绔不饿死，儒冠多误身。\n致君尧舜上，再使风俗淳。'},
+    {verse:'露从今夜白，月是故乡明。',keyword:'月',title:'月夜忆舍弟',poet:'杜甫',dynasty:'唐',full:'戍鼓断人行，边秋一雁声。\n露从今夜白，月是故乡明。'},
+    {verse:'烽火连三月，家书抵万金。',keyword:'月',title:'春望',poet:'杜甫',dynasty:'唐',full:'国破山河在，城春草木深。\n烽火连三月，家书抵万金。'},
+    {verse:'朱门酒肉臭，路有冻死骨。',keyword:'酒',title:'自京赴奉先县咏怀五百字',poet:'杜甫',dynasty:'唐',full:'朱门酒肉臭，路有冻死骨。\n荣枯咫尺异，惆怅难再述。'},
+    {verse:'射人先射马，擒贼先擒王。',keyword:'人',title:'前出塞',poet:'杜甫',dynasty:'唐',full:'挽弓当挽强，用箭当用长。\n射人先射马，擒贼先擒王。'},
+    {verse:'星垂平野阔，月涌大江流。',keyword:'月',title:'旅夜书怀',poet:'杜甫',dynasty:'唐',full:'细草微风岸，危樯独夜舟。\n星垂平野阔，月涌大江流。'},
+    {verse:'飘飘何所似，天地一沙鸥。',keyword:'天',title:'旅夜书怀',poet:'杜甫',dynasty:'唐',full:'名岂文章著，官应老病休。\n飘飘何所似，天地一沙鸥。'},
+    {verse:'吴楚东南坼，乾坤日夜浮。',keyword:'日',title:'登岳阳楼',poet:'杜甫',dynasty:'唐',full:'昔闻洞庭水，今上岳阳楼。\n吴楚东南坼，乾坤日夜浮。'},
+    {verse:'笔落惊风雨，诗成泣鬼神。',keyword:'风',title:'寄李十二白二十韵',poet:'杜甫',dynasty:'唐',full:'昔年有狂客，号尔谪仙人。笔落惊风雨，诗成泣鬼神。'},
+    {verse:'冠盖满京华，斯人独憔悴。',keyword:'人',title:'梦李白',poet:'杜甫',dynasty:'唐',full:'浮云终日行，游子久不至。\n冠盖满京华，斯人独憔悴。'},
+    {verse:'君不见黄河之水天上来，奔流到海不复回。',keyword:'天',title:'将进酒',poet:'李白',dynasty:'唐',full:'君不见黄河之水天上来，奔流到海不复回。\n天生我材必有用，千金散尽还复来。'},
+    {verse:'仰天大笑出门去，我辈岂是蓬蒿人。',keyword:'天',title:'南陵别儿童入京',poet:'李白',dynasty:'唐',full:'白酒新熟山中归，黄鸡啄黍秋正肥。\n仰天大笑出门去，我辈岂是蓬蒿人。'},
+    {verse:'清水出芙蓉，天然去雕饰。',keyword:'天',title:'经乱离后天恩流夜郎忆旧游书怀',poet:'李白',dynasty:'唐',full:'清水出芙蓉，天然去雕饰。逸兴横素襟，无时不招寻。'},
+    {verse:'山随平野尽，江入大荒流。',keyword:'山',title:'渡荆门送别',poet:'李白',dynasty:'唐',full:'渡远荆门外，来从楚国游。\n山随平野尽，江入大荒流。'}];buildIndex();dataReady=true;
+}
+// ==================== 音频引擎 ====================
+const VOICE_PROFILES={
+  player:{
+    shitong:{rate:0.85,pitch:1.55},moya:{rate:0.85,pitch:1.50},qingjin:{rate:0.86,pitch:1.45},
+    moke:{rate:0.86,pitch:1.50},shixia:{rate:0.84,pitch:1.45},hanlin:{rate:0.85,pitch:1.40},
+    moweng:{rate:0.82,pitch:1.30},yashi:{rate:0.80,pitch:1.25},hongru:{rate:0.78,pitch:1.20},
+    shixian:{rate:0.75,pitch:1.15},mosheng:{rate:0.72,pitch:1.10},taidou:{rate:0.70,pitch:1.05},
+  },
+  opponent:{
+    libai:{rate:0.90,pitch:0.70},dufu:{rate:0.78,pitch:0.55},baijuyi:{rate:0.85,pitch:0.65},
+    sushi:{rate:0.88,pitch:0.72},wangwei:{rate:0.76,pitch:0.60},lihe:{rate:0.92,pitch:0.75},
+    hezhizhang:{rate:0.72,pitch:0.50},wangbo:{rate:0.88,pitch:0.68},
+    liqingzhao:{rate:0.86,pitch:1.75},caiwenji:{rate:0.82,pitch:1.68},xuetao:{rate:0.85,pitch:1.72},
+    yuxuanji:{rate:0.84,pitch:1.65},shangguanwaner:{rate:0.83,pitch:1.70},zhushuzhen:{rate:0.85,pitch:1.68},
+  }
+};
+let voiceCache=null,audioCtx=null;
+function getVoices(){return new Promise(r=>{const v=speechSynthesis.getVoices();if(v.length>0){voiceCache=v;r(v)}else{speechSynthesis.onvoiceschanged=()=>{voiceCache=speechSynthesis.getVoices();r(voiceCache)}}})}
+function pickVoice(preferMale){
+  if(!voiceCache||!voiceCache.length)return null;
+  // 优先高质量语音：Google 自然语音 > 系统 Enhanced/Natural 语音 > 普通语音
+  let zh=voiceCache.filter(v=>v.lang.startsWith('zh')||v.name.includes('Chinese'));
+  if(!zh.length)zh=[...voiceCache];
+  // 优先 natural/enhanced/premium 语音（音质远好于默认合成音）
+  const quality=zh.filter(v=>/natural|enhanced|premium|wavenet/i.test(v.name));
+  const normal=zh.filter(v=>!/natural|enhanced|premium|wavenet/i.test(v.name));
+  const pool=quality.length?quality:normal;
+  const male=pool.filter(v=>v.name.toLowerCase().includes('male')||v.name.includes('男')||/kangkang|hong|liang|yunjian/i.test(v.name));
+  const female=pool.filter(v=>v.name.toLowerCase().includes('female')||v.name.includes('女')||/huihui|yaoyao|hanhan|xiaoxiao|yueyue/i.test(v.name));
+  if(preferMale&&male.length)return male[0];
+  if(!preferMale&&female.length)return female[0];
+  return pool[0]||zh[0]||null;
+}
+function speakText(t,r=0.85,p=1,voice=null){return new Promise(resolve=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=r;u.pitch=p;if(voice)u.voice=voice;u.onend=resolve;u.onerror=resolve;speechSynthesis.speak(u)}catch(e){resolve()}})}
+function speakPlayer(verse){if(!gs.pChar)return Promise.resolve();const v=VOICE_PROFILES.player[gs.pChar.id]||{rate:0.85,pitch:1.2};return speakText(verse,v.rate,v.pitch,pickVoice(false))}
+function speakOpponent(verse){if(!gs.opp)return Promise.resolve();const v=VOICE_PROFILES.opponent[gs.opp.id]||{rate:0.82,pitch:0.6};const isMale=!['李清照','蔡文姬','薛涛','鱼玄机','上官婉儿','朱淑真'].includes(gs.opp.name);return speakText(verse,v.rate,v.pitch,pickVoice(isMale))}
+function cancelAllSpeech(){if(window.speechSynthesis)window.speechSynthesis.cancel()}
+function initAudio(){if(!audioCtx)try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function playTone(f=800,d=0.15,t='sine',v=0.08,decay=true){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,audioCtx.currentTime);if(decay)g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}
+function sfxDraw(){playTone(600,.1,'triangle',.06);setTimeout(()=>playTone(800,.1,'triangle',.06),100);setTimeout(()=>playTone(1000,.15,'triangle',.06),200)}
+function sfxReveal(){playTone(523,.12,'sine',.08);setTimeout(()=>playTone(659,.12,'sine',.08),120);setTimeout(()=>playTone(784,.18,'sine',.08),240);setTimeout(()=>playTone(1047,.25,'sine',.06),360)}
+function sfxSubmit(){playTone(880,.08,'square',.04);setTimeout(()=>playTone(1100,.1,'square',.04),80)}
+function sfxHint(){playTone(660,.06,'sine',.05);setTimeout(()=>playTone(880,.08,'sine',.04),60)}
+function sfxDefeat(){[400,350,300,250].forEach((f,i)=>setTimeout(()=>playTone(f,.35,'sawtooth',.05),i*200))}
+function sfxVictory(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,.3,'triangle',.07),i*150))}
+
+// Speech recognition
+if('webkitSpeechRecognition' in window||'SpeechRecognition' in window){const S=window.SpeechRecognition||window.webkitSpeechRecognition;recognition=new S();recognition.continuous=false;recognition.interimResults=false;recognition.lang='zh-CN';recognition.onresult=e=>{verseInput.value=e.results[0][0].transcript;updateCharCount();stopVoice()};recognition.onerror=stopVoice;recognition.onend=stopVoice}else{$('voiceBadge').textContent='⚠ 浏览器不支持语音';$('btnVoice').disabled=true}
+function toggleVoice(){initAudio();if(!recognition){toast('浏览器不支持语音识别','err');return}if(!gs.isPlayerTurn||gs.aiThinking){toast('此刻不能语音接令','err');return}if(isListening){stopVoice();return}recognition.start();isListening=true;$('btnVoice').classList.add('recording')}
+function stopVoice(){isListening=false;$('btnVoice').classList.remove('recording');if(recognition)try{recognition.stop()}catch(e){}}
+function speakLastVerse(){const es=verseList.querySelectorAll('.verse-entry');if(es.length>0){const e=es[es.length-1],v=e.querySelector('.verse-text'),s=e.querySelector('.verse-source');if(v)speakText((s?v.textContent+' '+s.textContent:v.textContent),0.78);return}speakText('飞花关键字：'+gs.keyword+'，请君接令',0.9)}
+function speakFullPoem(){if(gs.curPoem)speakText('《'+gs.curPoem.title+'》，'+gs.curPoem.dynasty+'·'+gs.curPoem.poet+'。\n'+gs.curPoem.full,0.72)}
+
+if(window.speechSynthesis)getVoices();
+
+// ==================== 抽签 ====================
+function setVsAv(el,char,ageClass){el.innerHTML='';if(char.avatar){const img=document.createElement('img');img.src=char.avatar;img.alt=char.name;img.onerror=function(){el.textContent=char.emoji||'?'};el.appendChild(img)}else{el.textContent=char.emoji||'?'}el.className='vs-avatar'+(ageClass?' '+ageClass:'')}
+function revealChar(){
+  drawVessel.style.display='none';charReveal.style.display='block';
+  charReveal.style.animation='none';charReveal.offsetHeight;
+  charReveal.style.animation='revealIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both';
+  try{sfxReveal();cancelAllSpeech();speakText('抽中角色：'+selectedChar.name+'。对手是'+selectedOpp.era+'代诗人'+selectedOpp.name,0.85)}catch(e){}
+}
+function drawCharacter(){
+  try{initAudio();sfxDraw()}catch(e){}
+  drawVessel.style.display='';charReveal.style.display='none';
+  drawVessel.classList.add('preparing');
+  selectedChar=CHARACTERS[Math.floor(Math.random()*CHARACTERS.length)];
+  // 加权抽取著名诗人
+  const totalW=OPPONENTS.reduce((s,o)=>s+(o.weight||1),0);
+  let r=Math.random()*totalW;
+  for(const o of OPPONENTS){r-=(o.weight||1);if(r<=0){selectedOpp=o;break}}
+  setTimeout(()=>{
+    drawVessel.classList.remove('preparing');
+    // 填充VS数据
+    setVsAv($('playerVsAv'),selectedChar,selectedChar.ageClass);
+    $('vsPlayerName').textContent=selectedChar.name;$('vsPlayerTitle').textContent=selectedChar.age;
+    setVsAv($('oppVsAv'),selectedOpp,'');
+    $('vsOppName').textContent=selectedOpp.name;$('vsOppTitle').textContent=selectedOpp.era+'代';
+    // 落地弹跳
+    $('playerVsAv').classList.add('landed');$('oppVsAv').classList.add('landed');
+    setTimeout(()=>{$('playerVsAv').classList.remove('landed');$('oppVsAv').classList.remove('landed')},500);
+    revealChar();
+  },1800);
+}
+
+// ==================== 页面切换 ====================
+function startGame(){
+  if(!selectedChar||!selectedOpp){toast('请先抽取角色','err');return}
+  if(!dataReady){toast('诗词数据加载中，请稍候再试','err');return}
+  try{initAudio();sfxReveal()}catch(e){}
+  homePage.classList.remove('active');gamePage.classList.add('active');resetGame();
+  setTimeout(()=>{try{verseInput.focus()}catch(e){}},400);
+}
+let customPlayerId=null,customOppId=null;
+function avImg(c){if(c.avatar)return'<img src=\"'+c.avatar+'\" onerror=\"this.style.display=none;this.parentNode.textContent=\\\''+(c.emoji||'?')+'\\\'\">';return c.emoji||'?'}
+function initPickers(){
+  customPlayerId=CHARACTERS[0].id;customOppId=OPPONENTS[0].id;
+  refreshPlayerPicker();refreshOppPicker();
+}
+function refreshPlayerPicker(){
+  const c=CHARACTERS.find(x=>x.id===customPlayerId)||CHARACTERS[0];
+  $('playerDisplay').innerHTML=avImg(c);$('playerPickName').textContent=c.name+'('+c.age+')';
+}
+function refreshOppPicker(){
+  const o=OPPONENTS.find(x=>x.id===customOppId)||OPPONENTS[0];
+  $('oppDisplay').innerHTML=avImg(o);$('oppPickName').textContent=o.name+'·'+o.era;
+}
+function cyclePlayer(dir){
+  const i=CHARACTERS.findIndex(x=>x.id===customPlayerId);
+  customPlayerId=CHARACTERS[(i+dir+CHARACTERS.length)%CHARACTERS.length].id;
+  refreshPlayerPicker();
+}
+function cycleOpp(dir){
+  const i=OPPONENTS.findIndex(x=>x.id===customOppId);
+  customOppId=OPPONENTS[(i+dir+OPPONENTS.length)%OPPONENTS.length].id;
+  refreshOppPicker();
+}
+function populateCustom(){initPickers()}
+function customStart(){
+  if(!customPlayerId||!customOppId){toast('请先选择角色和对手','err');return}
+  selectedChar=CHARACTERS.find(c=>c.id===customPlayerId);selectedOpp=OPPONENTS.find(o=>o.id===customOppId);
+  startGame();
+}
+function goHome(){stopVoice();cancelAllSpeech();stopTimer();try{recordGame('draw')}catch(e){}toast('本局平手','ok');gamePage.classList.remove('active');homePage.classList.add('active');drawVessel.style.display='';charReveal.style.display='none'}
+function resetGame(){
+  stopVoice();cancelAllSpeech();stopTimer();
+  const diffVal=$('diffSelect').value;
+  const hintsMap={easy:5,medium:3,hard:1};
+  const gameId=gs.gameId+1;
+  const pool={easy:KW_EASY,medium:KW_MEDIUM,hard:KW_HARD}[diffVal]||ALL_KEYWORDS;
+  const kw=pool[Math.floor(Math.random()*pool.length)]||'花';
+  gs={keyword:kw,pScore:0,aScore:0,isPlayerTurn:true,_usedArr:[],round:0,maxRound:-1,diff:diffVal,curPoem:null,aiThinking:false,pChar:selectedChar,opp:selectedOpp,hintsRemain:hintsMap[diffVal],hintsUsed:0,gameId:gameId};
+  verseList.innerHTML='';emptyHint.style.display='flex';verseInput.value='';updateCharCount();enableBtns(true);hideSuggestions();
+  $('playerScoreLabel').textContent=gs.pChar?gs.pChar.name:'——';
+  $('aiScoreLabel').textContent=gs.opp?gs.opp.name:'——';
+  updateHintBtn();updateUI();startTimer();
+}
+function changeDiff(){stopVoice();stopTimer();try{recordGame('draw')}catch(e){}toast('本局平手','ok');resetGame();toast('难度已切换，新局已开','ok');setTimeout(()=>verseInput.focus(),400)}
+
+// ==================== 游戏核心 ====================
+function submitVerse(){
+  if(gs._submitting)return;gs._submitting=true;
+  if(!dataReady){gs._submitting=false;toast('数据加载中，请稍候','err');return}
+  if(!gs.isPlayerTurn||gs.aiThinking){gs._submitting=false;return}
+  const input=verseInput.value.trim();
+  if(!input){gs._submitting=false;shake(verseInput);toast('请输入诗句','err');return}
+  stopTimer();
+  if(!Array.isArray(gs._usedArr))gs._usedArr=[];
+  if(gs._usedArr.includes(input)){gs._submitting=false;playerFoul('该句已出过');return}
+  const match=POEM_LIB.find(p=>p.verse===input||input.includes(p.verse)||p.verse.includes(input));
+  if(!input.includes(gs.keyword)){if(!match||!(match.full||'').includes(gs.keyword)){gs._submitting=false;shake(verseInput);toast('诗句须含「'+gs.keyword+'」','err');return}}
+  if(!match){gs._submitting=false;playerFoul('诗词库无该诗句');return}
+  gs.round++;gs._usedArr.push(input);gs.pScore+=calcScore(input);
+  addEntry('player',input,(match.title?(match.dynasty+'·'+match.poet+'《'+match.title+'》'):''));
+  verseInput.value='';updateCharCount();updateUI();sfxSubmit();
+  if(checkEnd()){gs._submitting=false;return}
+  gs.isPlayerTurn=false;updateUI();enableBtns(false);
+  const currentGameId=gs.gameId;
+  speakPlayer(input).then(()=>{
+    if(gs.gameId===currentGameId){gs._submitting=false;setTimeout(aiTurn,400);}
+    else gs._submitting=false;
+  });
+}
+function playerFoul(reason){stopTimer();const on=gs.opp?gs.opp.name:'对手';toast(reason+'，'+on+'获胜！','err');recordGame('opponent');sfxDefeat();btnSubmit.disabled=true;btnHint.disabled=true;btnSpeak.disabled=true;btnVoice.disabled=true}
+function aiTurn(){
+  if(!dataReady){setTimeout(aiTurn,200);return}
+  stopTimer();gs.aiThinking=true;
+  let all=(keywordIndex.get(gs.keyword)||[]).filter(p=>!gs._usedArr.includes(p.verse));
+  if(!all.length){const on=gs.opp?gs.opp.name:'对手';gs.isPlayerTurn=true;gs.aiThinking=false;enableBtns(true);updateUI();recordGame('player');toast(on+'词穷，你赢了！','ok');sfxVictory();checkEnd();return}
+  const oppName=gs.opp?gs.opp.name:'';
+  let own=all.filter(p=>p.poet===oppName);
+  let cs=own.length>0?own:all;
+  let direct=cs.filter(p=>p.verse.includes(gs.keyword));if(direct.length>0)cs=direct;
+  if(gs.diff==='hard'){cs.sort((a,b)=>b.verse.length-a.verse.length);cs=cs.slice(0,Math.max(3,Math.min(5,cs.length)))}
+  else if(gs.diff==='medium'){const mid=cs.filter(v=>v.verse.length>=8);if(mid.length>=2)cs=mid}
+  else{if(Math.random()<0.25){const s=cs.filter(v=>v.verse.length<=12);if(s.length>=2)cs=s}}
+  const picked=cs[Math.floor(Math.random()*cs.length)];
+  const currentGameId=gs.gameId;
+  setTimeout(()=>{
+    if(gs.gameId!==currentGameId)return; // 局已重置，丢弃
+    gs.round++;gs._usedArr.push(picked.verse);gs.aScore+=calcScore(picked.verse);
+    addEntry('ai',picked.verse,(picked.title?(picked.dynasty+'·'+picked.poet+'《'+picked.title+'》'):''));
+    speakOpponent(picked.verse).then(()=>{gs.isPlayerTurn=true;gs.aiThinking=false;enableBtns(true);updateUI();verseInput.focus();startTimer();checkEnd()});
+  },400);
+}
+function getHint(){
+  if(!gs.isPlayerTurn||gs.aiThinking)return;
+  if(gs.hintsRemain===0){toast('提示次数已用完','err');return}
+  let cs=(keywordIndex.get(gs.keyword)||[]).filter(p=>!gs._usedArr.includes(p.verse));
+  if(!cs.length){
+    stopTimer();btnSubmit.disabled=true;btnHint.disabled=true;btnSpeak.disabled=true;btnVoice.disabled=true;
+    try{recordGame('draw')}catch(e){}
+    toast('诗词库中已无「'+gs.keyword+'」的诗句，本局平手','err');
+    return;
+  }
+  let direct=cs.filter(p=>p.verse.includes(gs.keyword));if(direct.length>0)cs=direct;
+  verseInput.value=cs[Math.floor(Math.random()*cs.length)].verse;updateCharCount();
+  if(gs.hintsRemain>0){gs.hintsRemain--;gs.hintsUsed++}updateHintBtn();sfxHint();
+  toast('已填写提示诗句（剩余'+gs.hintsRemain+'次）','ok');
+}
+function updateHintBtn(){btnHint.textContent='💡 提示('+gs.hintsRemain+')';if(gs.hintsRemain===0)btnHint.disabled=true}
+function skipTurn(){
+  if(gs.aiThinking)return;
+  stopVoice();stopTimer();
+  try{recordGame('draw')}catch(e){}
+  toast('本局平手','ok');resetGame();
+  toast('新局已开，关键字已更换','ok');
+  setTimeout(()=>verseInput.focus(),400);
+}
+function calcScore(v){const b=12,l=v.length;let bonus=0;if(l>=14)bonus=6;if(l>=20)bonus=10;if(l>=30)bonus=15;const m={easy:0.85,medium:1,hard:1.3};return Math.round((b+bonus)*(m[gs.diff]||1))}
+
+function addEntry(player,verse,source){
+  emptyHint.style.display='none';
+  const e=document.createElement('div');e.className='verse-entry '+player;
+  const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+  const escA=s=>s.replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  e.innerHTML='<div class="verse-side"><span class="speaker">'+(player==='player'?(gs.pChar?gs.pChar.name:'——'):(gs.opp?gs.opp.name:'——'))+'</span><span class="turn-num">#'+gs.round+'</span></div><div class="verse-main"><div class="verse-text">'+esc(verse)+'</div>'+(source?'<div class="verse-source">— '+esc(source)+'</div>':'')+'</div><div class="verse-btns"><button onclick="event.stopPropagation();viewFull(\''+escA(verse)+'\',\''+escA(source||'')+'\')" title="全文">📖</button><button onclick="event.stopPropagation();copyTxt(\''+escA(verse)+'\')" title="复制">📋</button></div>';
+  e.onclick=()=>viewFull(verse,source||'');verseList.appendChild(e);setTimeout(()=>verseList.scrollTop=verseList.scrollHeight,100);
+}
+
+// ==================== 弹窗 ====================
+function viewFull(verse,source){
+  const p=POEM_LIB.find(x=>x.verse===verse);
+  if(!p){toast('未收录此诗全文','err');return}
+  stopTimer();
+  gs.curPoem={verse:verse,source:source,full:p.full||verse,title:p.title||'',dynasty:p.dynasty||'',poet:p.poet||''};
+  $('modalTitle').textContent='《'+(p.title||'诗词')+'》';
+  $('modalMeta').textContent=(p.dynasty||'')+' · '+(p.poet||'');
+  const hl=(p.full||verse).replace(new RegExp('('+gs.keyword+')','g'),'<span class="hl">$1</span>');
+  $('modalBody').innerHTML=hl;poemModal.classList.add('active');
+}
+function closePoemModal(){poemModal.classList.remove('active');gs.curPoem=null;if(gs.isPlayerTurn&&!gs.aiThinking)startTimer()}
+function copyPoem(){if(gs.curPoem){navigator.clipboard.writeText(gs.curPoem.full||gs.curPoem.verse).then(()=>{toast('已复制','ok');closePoemModal()}).catch(()=>{fallbackCopy(gs.curPoem.full||gs.curPoem.verse);toast('已复制','ok');closePoemModal()})}}
+function copyTxt(t){navigator.clipboard.writeText(t).then(()=>toast('已复制','ok')).catch(()=>{fallbackCopy(t);toast('已复制','ok')})}
+function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta)}
+
+// ==================== 工具函数 ====================
+function updateUI(){
+  $('kwChar').textContent=gs.keyword;$('kwChar').classList.add('bounce');setTimeout(()=>$('kwChar').classList.remove('bounce'),500);
+  $('turnWho').textContent=gs.isPlayerTurn?(gs.pChar?gs.pChar.name:'——'):(gs.opp?gs.opp.name:'——');
+  $('turnWho').style.color=gs.isPlayerTurn?'var(--jade)':'var(--cinnabar)';
+  $('playerScore').textContent=gs.pScore;$('aiScore').textContent=gs.aScore;
+}
+function enableBtns(b){btnSubmit.disabled=!b;btnHint.disabled=!b||gs.hintsRemain===0;btnSkip.disabled=!b;btnSpeak.disabled=!b;btnVoice.disabled=!b;verseInput.disabled=!b}
+// ===== 倒计时 =====
+function startTimer(){
+  stopTimer();let w=100;const step=100/60;
+  $('timerFill').style.width='100%';$('timerFill').className='timer-fill';
+  gs._timerInterval=setInterval(()=>{w-=step;$('timerFill').style.width=Math.max(0,w)+'%';
+    if(w<30)$('timerFill').className='timer-fill warning';
+    if(w<15)$('timerFill').className='timer-fill urgent';
+    if(w<=0){stopTimer();playerFoul('作答超时')}
+  },1000);
+}
+function stopTimer(){if(gs._timerInterval){clearInterval(gs._timerInterval);gs._timerInterval=null}$('timerFill').style.width='100%';$('timerFill').className='timer-fill'}
+function updateCharCount(){const l=verseInput.value.length;$('charCount').textContent=l+'/100';$('charCount').classList.toggle('over',l>90)}
+function checkEnd(){if(gs.maxRound!==-1&&gs.round>=gs.maxRound){const pn=gs.pChar?gs.pChar.name:'墨客',on=gs.opp?gs.opp.name:'对手';const w=gs.pScore>gs.aScore?pn:gs.pScore<gs.aScore?on:'平局';setTimeout(()=>{const winner=gs.pScore>gs.aScore?'player':gs.pScore<gs.aScore?'opponent':'draw';recordGame(winner);toast(w==='平局'?'棋逢对手 '+gs.pScore+':'+gs.aScore:w+'获胜 '+gs.pScore+':'+gs.aScore,'ok');w===pn?sfxVictory():sfxDefeat();enableBtns(false)},400);return true}return false}
+function shake(el){el.style.animation='none';el.offsetHeight;el.style.animation='shake 0.4s ease';el.addEventListener('animationend',()=>el.style.animation='',{once:true})}
+// ==================== 战绩 ====================
+function loadHistory(){try{return JSON.parse(localStorage.getItem('poetryHistory')||'[]')}catch(e){return[]}}
+function saveHistory(h){try{localStorage.setItem('poetryHistory',JSON.stringify(h))}catch(e){}}
+function recordGame(winner){
+  try{const h=loadHistory();h.unshift({date:new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),playerId:gs.pChar?gs.pChar.id:'',player:gs.pChar?gs.pChar.name:'?',oppId:gs.opp?gs.opp.id:'',opponent:gs.opp?gs.opp.name:'?',pScore:gs.pScore,aScore:gs.aScore,winner:winner,keyword:gs.keyword});if(h.length>100)h.length=100;saveHistory(h)}catch(e){}
+}
+function findAv(id,pool){const c=pool.find(x=>x.id===id);if(!c)return'?';if(c.avatar)return'<img src='+c.avatar+' onerror=\"this.style.display=none;this.parentNode.textContent='+c.emoji+'\">';return c.emoji}
+function showHistory(){
+  const h=loadHistory();
+  const wins=h.filter(x=>x.winner==='player').length,losses=h.filter(x=>x.winner==='opponent').length;
+  $('historyMeta').textContent='共 '+h.length+' 局 · 胜 '+wins+' · 负 '+losses;
+  $('statsSummary').innerHTML=h.length?'<div class="stat-card win"><div class="stat-num">'+wins+'</div><div class="stat-label">胜利</div></div><div class="stat-card lose"><div class="stat-num">'+losses+'</div><div class="stat-label">失败</div></div><div class="stat-card"><div class="stat-num">'+(h.length-wins-losses)+'</div><div class="stat-label">平局</div></div>':'';
+  $('historyList').innerHTML=h.length?h.map(x=>{
+    const r=x.winner==='player'?'胜':x.winner==='draw'?'平':'负',c=x.winner==='player'?'win':x.winner==='draw'?'draw':'lose';
+    return'<div class="history-card"><div class="hc-avatars"><div class="hc-av">'+findAv(x.playerId,CHARACTERS)+'</div><span class="hc-vs">VS</span><div class="hc-av">'+findAv(x.oppId,OPPONENTS)+'</div></div><div class="hc-info"><div class="hc-names">'+x.player+' vs '+x.opponent+'</div><div class="hc-meta">'+x.date+' · 关键字「'+x.keyword+'」</div></div><div class="hc-right"><div class="hc-result '+c+'">'+r+'</div><div class="hc-score">'+x.pScore+':'+x.aScore+'</div></div></div>'}).join(''):'<div style="text-align:center;color:var(--ink-300);padding:32px;font-size:.8125rem">暂无对战记录</div>';
+  $('historyModal').classList.add('active');
+}
+function closeHistory(){$('historyModal').classList.remove('active')}
+function clearHistory(){if(confirm('确定清除所有对战记录？')){saveHistory([]);closeHistory();toast('记录已清除','ok')}}
+function toast(m,t){const el=document.createElement('div');el.className='toast '+(t||'');el.textContent=m;$('toasts').appendChild(el);setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el)},3000)}
+
+// ==================== 输入模糊搜索 ====================
+let _suggestIdx=-1,_suggestItems=[];
+function _escH(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function _escR(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function onVerseInput(){
+  if(!gs.isPlayerTurn||gs.aiThinking||verseInput.disabled){hideSuggestions();return}
+  const q=verseInput.value.trim();
+  if(!q){hideSuggestions();return}
+  showSuggestions(q);
+}
+function showSuggestions(q){
+  if(!dataReady||!POEM_LIB.length){hideSuggestions();return}
+  const kw=gs.keyword||'';
+  const used=Array.isArray(gs._usedArr)?gs._usedArr:[];
+  const ql=q.toLowerCase();
+  let results=[];
+  for(const p of POEM_LIB){
+    if(used.includes(p.verse))continue;
+    // 必须含关键字（诗句或全诗中）
+    if(kw&&!p.verse.includes(kw)&&!(p.full||'').includes(kw))continue;
+    const vl=(p.verse||'').toLowerCase();
+    const pl=(p.poet||'').toLowerCase();
+    const tl=(p.title||'').toLowerCase();
+    const fl=(p.full||'').toLowerCase();
+    let score=-1;
+    if(vl.includes(ql))score=100+(vl.startsWith(ql)?50:0);
+    else if(pl.includes(ql))score=70;
+    else if(tl.includes(ql))score=50;
+    else if(fl.includes(ql))score=20;
+    if(score>=0)results.push({p,score});
+  }
+  results.sort((a,b)=>b.score-a.score);
+  results=results.slice(0,8);
+  _suggestItems=results.map(r=>r.p);
+  _suggestIdx=-1;
+  const panel=$('suggestPanel');
+  if(!results.length){
+    panel.innerHTML='<div class="suggestion-empty">无匹配诗句，可直接输入后出招</div>';
+    panel.classList.add('active');
+    return;
+  }
+  const kwRe=kw?new RegExp('('+_escR(kw)+')','g'):'';
+  const qRe=new RegExp('('+_escR(ql)+')','gi');
+  panel.innerHTML=results.map((r,i)=>{
+    let v=_escH(r.p.verse);
+    // 高亮搜索词
+    v=v.replace(qRe,'<span class="hl">$1</span>');
+    // 高亮关键字
+    if(kwRe)v=v.replace(kwRe,'<span class="kw-mark">$1</span>');
+    return '<div class="suggestion-item" data-idx="'+i+'" onmousedown="event.preventDefault();selectSuggestion('+i+')"><div class="suggestion-verse">'+v+'</div><div class="suggestion-meta">'+(r.p.dynasty||'')+'·'+(r.p.poet||'')+(r.p.title?'《'+r.p.title+'》':'')+'</div></div>';
+  }).join('');
+  panel.classList.add('active');
+}
+function hideSuggestions(){const p=$('suggestPanel');if(p)p.classList.remove('active');_suggestIdx=-1;_suggestItems=[]}
+function selectSuggestion(i){
+  if(!_suggestItems[i])return;
+  verseInput.value=_suggestItems[i].verse;
+  updateCharCount();
+  hideSuggestions();
+  verseInput.focus();
+}
+function onVerseKeydown(e){
+  const panel=$('suggestPanel');
+  const isOpen=panel&&panel.classList.contains('active');
+  if(e.key==='ArrowDown'){
+    if(isOpen&&_suggestItems.length){e.preventDefault();_suggestIdx=Math.min(_suggestIdx+1,_suggestItems.length-1);_hlSuggest();}
+    else onVerseInput();
+  }else if(e.key==='ArrowUp'){
+    if(isOpen&&_suggestItems.length){e.preventDefault();_suggestIdx=Math.max(_suggestIdx-1,0);_hlSuggest();}
+  }else if(e.key==='Enter'){
+    if(isOpen&&_suggestIdx>=0&&_suggestItems[_suggestIdx]){e.preventDefault();selectSuggestion(_suggestIdx);}
+    else submitVerse();
+  }else if(e.key==='Escape'){
+    hideSuggestions();
+  }
+}
+function _hlSuggest(){
+  const items=$('suggestPanel').querySelectorAll('.suggestion-item');
+  items.forEach((el,i)=>el.classList.toggle('highlighted',i===_suggestIdx));
+  if(_suggestIdx>=0&&items[_suggestIdx])items[_suggestIdx].scrollIntoView({block:'nearest'});
+}
+
+// ==================== 初始化 ====================
+function updateTime(){const n=new Date();$('statusTime').textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}updateTime();setInterval(updateTime,30000);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePoemModal()});
+updateUI();populateCustom();
+</script>
+</body>
+</html>
